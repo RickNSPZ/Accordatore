@@ -242,6 +242,47 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .f6 .p-foot .btn{min-height:42px}.f6 .p-tuner,.f6 .p-strings{padding:10px}.f6[data-view=tune] .mini{height:34px}.f6 .panel{gap:8px;padding:8px 14px}
 .f7 .par{display:none}
 .info{color:var(--mut);font-size:12.5px;margin:12px 0 0;text-align:center}
+
+/* curva su misura */
+#mis .sheet-in{width:min(720px,100%)}
+#mis p{margin:0 0 12px;color:var(--mut);font-size:15px;line-height:1.45}
+#mis ul{margin:0 0 16px;padding-left:20px;font-size:15.5px;line-height:1.5}
+#mis li{margin:6px 0}
+.m-tasti{display:block;width:100%;height:58px;border-radius:8px;margin:4px 0 14px}
+.m-nota{text-align:center;font-family:var(--disp);font-size:72px;font-weight:700;line-height:1;letter-spacing:-1px}
+.m-sotto{text-align:center;color:var(--mut);font-size:15px;margin:6px 0 14px}
+.m-stato{text-align:center;font-size:19px;font-weight:600;min-height:52px;line-height:1.35}
+.m-stato small{display:block;font-size:14px;font-weight:500;color:var(--mut)}
+#mis .bar{height:10px;border-radius:5px;margin:4px 0 18px}
+#mis .bar i{transition:width .15s}
+.m-riga{display:flex;gap:10px;flex-wrap:wrap}.m-riga .btn{flex:1 1 150px;margin:0}
+.m-graf{display:block;width:100%;height:auto;margin:4px 0 8px}
+.m-graf text{font:500 12px var(--font);fill:var(--mut)}
+.m-graf .tua{font-weight:700;fill:var(--acc)}
+.seg button:disabled{opacity:.45}
+
+/* elenco dei pianoforti */
+.pianoBtn{display:flex;align-items:center;gap:14px;text-align:left;background:var(--s1);border:1px solid var(--line);border-radius:18px;padding:10px 18px 10px 14px;max-width:min(400px,100%)}
+.pianoBtn:active{border-color:var(--acc)}
+.pianoBtn .pf{width:46px;height:36px;flex:0 0 auto;color:var(--acc)}
+.pianoBtn span{min-width:0}
+.pianoBtn b{display:block;font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pianoBtn small{display:block;color:var(--mut);font-size:13px}
+#piani .sheet-in{width:min(680px,100%)}
+#piani p{color:var(--mut);font-size:14.5px;line-height:1.4;margin:0 0 12px}
+.p-lista{display:flex;flex-direction:column;gap:8px;margin:0 0 14px}
+.p-lista .pianoBtn{background:var(--s2);max-width:none;width:100%}
+.p-lista .pianoBtn span{flex:1}
+.p-lista .pianoBtn .st{flex:0 0 auto;font-size:13px;color:var(--mut);text-align:right;line-height:1.35}
+.p-lista .aperto{border-color:var(--acc)}
+.campo{display:block;margin:0 0 12px;font-weight:600;font-size:15px}
+.campo input,.campo textarea{display:block;width:100%;margin-top:6px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--s2);color:var(--text);font:500 16px var(--font);-webkit-user-select:text;user-select:text}
+.campo textarea{min-height:64px;resize:vertical}
+.stor{border-top:1px solid var(--line);padding:10px 0;font-size:15px;line-height:1.4}
+.stor small{display:block;color:var(--mut);font-size:13.5px}
+#piani h3{margin:18px 0 6px;font-size:16px}
+#piani .m-riga{margin-top:10px}
+.pericolo{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -261,7 +302,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
       <div class="ov ov-top">
         <div><h1>Tocca il tasto da accordare</h1>
         <p>La tastiera si ingrandisce sul tasto scelto e mostra le sue corde. Trascina il dito sulla tastiera per cercare la nota: il nome compare sopra il dito.</p></div>
-        <div class="tipo" id="tipo" role="group" aria-label="Tipo di pianoforte"></div>
+        <button class="pianoBtn" id="btnPiani" aria-label="I miei pianoforti"></button>
       </div>
       <div class="ov ov-bottom">
         <div class="card">
@@ -269,6 +310,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
           <div class="prog-big num"><span id="pKeys">0</span><small> / 88 tasti</small></div>
           <div class="num" style="color:var(--mut);font-size:14px;margin-top:2px"><span id="pStr">0</span> / <span id="pStrTot">230</span> corde accordate</div>
           <div class="bar"><i id="pBar"></i></div>
+          <div id="pUlt" style="color:var(--mut);font-size:13px;margin-top:8px"></div>
         </div>
         <div class="card">
           <h3>Per iniziare</h3>
@@ -336,11 +378,14 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="sheet" id="sheet">
   <div class="sheet-in">
     <h2>Impostazioni</h2>
-    <div class="set"><div class="lab">Tipo di pianoforte</div><div class="d">Cambia allungamento, numero di corde e ricerca delle armoniche. Ogni tipo conserva i suoi valori e i suoi progressi.</div><div class="seg" id="segTipo"></div></div>
+    <div class="set"><div class="lab">Tipo di pianoforte</div><div class="d">Riguarda il pianoforte aperto: cambia allungamento, numero di corde e ricerca delle armoniche.</div><div class="seg" id="segTipo"></div></div>
     <div class="set" id="setLen"><div class="lab">Lunghezza del coda</div><div class="d">Dal bordo della tastiera alla punta. Più è corto, più i bassi vanno allungati.</div><div class="seg" id="segLen"></div></div>
     <div class="set"><div class="lab">Diapason (La4)</div><div class="d">Frequenza di riferimento per tutta la tastiera.</div>
       <div class="row2"><div class="stepper"><button id="a4m">−</button><div class="v num" id="a4set">440.0 Hz</div><button id="a4p">+</button></div>
       <div class="seg" id="a4chips" style="flex:1"></div></div></div>
+    <div class="set"><div class="lab">Curva di allungamento</div><div class="d" id="curvaD"></div>
+      <div class="seg" id="segCurva"></div>
+      <button class="btn" id="btnMisura" style="margin-top:10px">Misura il pianoforte</button></div>
     <div class="set"><label for="stretch">Allungamento della curva: <span id="stretchV" class="num"></span></label><div class="d" id="stretchD"></div>
       <input type="range" id="stretch" min="0" max="150" step="5"></div>
     <div class="set"><div class="lab">Tolleranza di «intonata»</div><div class="d">Scarto massimo, in cent, per segnare la corda come accordata.</div><div class="seg" id="segTol"></div></div>
@@ -352,10 +397,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <div class="set"><div class="lab">Numero di corde per nota</div><div class="d" id="cordeD"></div>
       <div class="row2" style="margin-bottom:10px"><span style="min-width:150px">Singole fino a</span><div class="stepper"><button id="sM">−</button><div class="v" id="sV"></div><button id="sP">+</button></div></div>
       <div class="row2"><span style="min-width:150px">Doppie fino a</span><div class="stepper"><button id="dM">−</button><div class="v" id="dV"></div><button id="dP">+</button></div></div></div>
-    <div class="set"><div class="lab">Progressi</div><div class="d">Cancella lo stato delle corde accordate, solo per il tipo di pianoforte scelto.</div><button class="btn" id="btnReset" style="max-width:260px">Azzera i progressi</button></div>
+    <div class="set"><div class="lab">Progressi</div><div class="d">Cancella lo stato delle corde accordate, solo per il pianoforte aperto. Per conservarle nello storico usa invece «Concludi accordatura».</div><button class="btn" id="btnReset" style="max-width:260px">Azzera i progressi</button></div>
     <div class="set"><button class="btn pri" id="btnCloseSet">Fatto</button><p class="info num" id="info"></p></div>
   </div>
 </div>
+
+<div class="sheet" id="piani"><div class="sheet-in" id="pianiIn"></div></div>
+<div class="sheet" id="mis"><div class="sheet-in" id="misIn"></div></div>
 
 <div class="sheet" id="chooser">
   <div class="sheet-in">
@@ -365,6 +413,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
       <button id="chUp"><svg class="pf" viewBox="0 0 64 48" id="icoUp"></svg><b>Verticale</b><span>Corde più corte, bassi più allungati</span></button>
       <button id="chGr"><svg class="pf" viewBox="0 0 64 48" id="icoGr"></svg><b>A coda</b><span>Corde più lunghe, bassi meno allungati</span></button>
     </div>
+    <button class="btn" id="chCopia" style="margin-top:12px">Ho una copia dei miei pianoforti</button>
   </div>
 </div>
 
@@ -594,6 +643,76 @@ function targetFreq(m, a4, stretchPct, type) {
   return a4 * Math.pow(2, (m - 69) / 12 + stretchCents(m, type) * stretchPct / 100 / 1200);
 }
 
+/* ---- curva su misura ---- */
+// Note da suonare: due per ogni zona avvolta, poi il resto della tastiera. brk = ultimo tasto con corde avvolte (1..88).
+function noteCampione(single, brk) {
+  const k = [];
+  if (single >= 6) k.push(3, single - 1); else if (single >= 2) k.push(single);
+  if (brk - single >= 8) k.push(single + 3, brk - 2); else if (brk - single >= 2) k.push(Math.round((single + brk) / 2));
+  k.push(brk + 3);
+  [49, 61, 73, 80].forEach((x) => { if (x > brk + 8) k.push(x); });
+  const mid = Math.round((brk + 3 + 49) / 2);
+  if (49 - brk - 3 >= 10) k.push(mid);
+  return Array.from(new Set(k)).sort((a, b) => a - b).map((x) => x + 20);
+}
+// Stima di B dalle analisi successive di una stessa nota. ok solo quando le letture sono abbastanza e concordi.
+function stimaB(letture, m, type) {
+  const servono = m < 60 ? 5 : (m < 81 ? 3 : 2);
+  const v = letture.filter((r) => r.ok && r.partials.filter((p) => p.used !== false).length >= servono && Math.abs(r.cents) < 120)
+    .map((r) => Math.log(r.B)).sort((a, b) => a - b);
+  const n = v.length;
+  if (!n) return { ok: false, n: 0 };
+  const q = (p) => v[Math.min(n - 1, Math.floor(p * n))], B = Math.exp(q(0.5)), larghezza = q(0.8) - q(0.2);
+  const rapporto = Math.abs(Math.log(B / priorB(m, type)));
+  return { ok: n >= 9 && larghezza < 0.2 && rapporto < Math.log(5), n, B, larghezza, strano: rapporto >= Math.log(5) };
+}
+// ln B lungo la tastiera: in ogni zona (corde avvolte, corde nude) la curva tipica spostata e inclinata per seguire le misure.
+function adattaB(punti, brk, type) {
+  const zona = (sel, mc) => {
+    let P = punti.filter((p) => sel(p[0])).map((p) => [(p[0] - mc) / 12, Math.log(p[1] / priorB(p[0], type))]);
+    const fit = (Q) => {
+      const w = 1 / (0.08 * 0.08);
+      let a11 = 1 / (1.2 * 1.2), a12 = 0, a22 = 1 / (0.35 * 0.35), b1 = 0, b2 = 0;
+      for (const [x, y] of Q) { a11 += w; a12 += w * x; a22 += w * x * x; b1 += w * y; b2 += w * x * y; }
+      const d = a11 * a22 - a12 * a12;
+      return [(b1 * a22 - b2 * a12) / d, (a11 * b2 - a12 * b1) / d];
+    };
+    let c = fit(P);
+    if (P.length >= 4) { // scarta una misura chiaramente fuori dalle altre
+      let peggio = -1, max = 0.4;
+      P.forEach((p, i) => { const f = fit(P.filter((_, j) => j !== i)), r = Math.abs(p[1] - f[0] - f[1] * p[0]); if (r > max) { max = r; peggio = i; } });
+      if (peggio >= 0) { P = P.filter((_, j) => j !== peggio); c = fit(P); }
+    }
+    return (m) => priorB(m, type) * Math.exp(c[0] + c[1] * (m - mc) / 12);
+  };
+  const mb = brk + 20, av = zona((m) => m <= mb, (21 + mb) / 2), nu = zona((m) => m > mb, 72);
+  return (m) => (m <= mb ? av(m) : nu(m));
+}
+// Allungamento in cent per i tasti 21..108 dalle B: ottave 6:3 nei bassi, 4:2 al centro, 2:1 negli acuti, curva liscia, La4 = 0.
+function curvaDaB(Bf) {
+  const N = 88, c = (B, n) => 600 * Math.log2((1 + B * n * n) / (1 + B));
+  const o = (m, k) => c(Bf(m), 2 * k) - c(Bf(m + 12), k);
+  const mix = (m) => {
+    if (m <= 33) return o(m, 3);
+    if (m < 57) { const t = (m - 33) / 24; return (1 - t) * o(m, 3) + t * o(m, 2); }
+    if (m <= 69) return o(m, 2);
+    const t = Math.min(1, (m - 69) / 18); return (1 - t) * o(m, 2) + t * o(m, 1);
+  };
+  const A = Array.from({ length: N }, () => new Float64Array(N + 1));
+  const riga = (idx, val, y, w) => { for (let i = 0; i < idx.length; i++) { for (let j = 0; j < idx.length; j++) A[idx[i]][idx[j]] += w * val[i] * val[j]; A[idx[i]][N] += w * val[i] * y; } };
+  for (let i = 0; i + 12 < N; i++) riga([i, i + 12], [-1, 1], mix(i + 21), 1);
+  for (let i = 1; i < N - 1; i++) riga([i - 1, i, i + 1], [1, -2, 1], 0, 60);
+  riga([48], [1], 0, 1e5);
+  for (let i = 0; i < N; i++) {
+    let p = i; for (let r = i + 1; r < N; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+    const t = A[i]; A[i] = A[p]; A[p] = t;
+    for (let r = i + 1; r < N; r++) { const f = A[r][i] / A[i][i]; if (f) for (let k = i; k <= N; k++) A[r][k] -= f * A[i][k]; }
+  }
+  const s = new Array(N);
+  for (let i = N - 1; i >= 0; i--) { let v = A[i][N]; for (let k = i + 1; k < N; k++) v -= A[i][k] * s[k]; s[i] = v / A[i][i]; }
+  return s.map((x) => Math.round((x - s[48]) * 100) / 100);
+}
+
 // ==DSP-END==
 (function(){
 'use strict';
@@ -625,19 +744,46 @@ var TIPI={
 // coda corto: 13 singole e 18 doppie, contate su un mezzacoda da 1,60 m
 var LEN={c:{single:13,dbl:18,d:'100% applica la curva tipica di un coda corto: bassi allungati quasi come in un verticale.'},
          l:{single:8,dbl:18,d:'100% applica la curva tipica di un coda lungo: bassi meno allungati.'}};
-var DEF={alto:null,tema:'scuro',len:'c',a4:440,stretch:100,tol:1,win:32768,sens:-54,names:'it',single:8,dbl:18,type:null,per:{}};
+var DEF={curva:'media',mis:null,alto:null,tema:'scuro',len:'c',a4:440,stretch:100,tol:1,win:32768,sens:-54,names:'it',single:8,dbl:18,type:null};
 var cfg=Object.assign({},DEF);
-var prog={},progs={};
+var prog={};
+// un pianoforte = questi campi di cfg + progressi + storico; quello aperto e' cur
+var CAMPI=['type','len','a4','stretch','single','dbl','curva','mis'];
+var piani=[],cur=null;
 var state={view:'overview',m:69,s:0,last:69};
-var STORE='pianotuner.v1';
-function load(){try{var j=JSON.parse(localStorage.getItem(STORE)||'null');if(j){Object.assign(cfg,j.cfg||{});progs=j.progs||{};prog=(cfg.type&&progs[cfg.type])||j.prog||{};if(j.last)state.last=j.last;
-  // prima versione con i due tipi: il coda non aveva la lunghezza e partiva da 8 singole
-  var g=cfg.per.gr;if(g&&!g.len){g.len='c';if(g.single===8&&g.dbl===18)g.single=13;if(cfg.type==='gr'){cfg.len='c';cfg.single=g.single}}
-  }}catch(e){}}
+var STORE='pianotuner.v2',STORE1='pianotuner.v1';
+function oggi(){return Date.now()}
+function giorno(d){return new Date(d).toLocaleDateString('it-IT')}
+function copia(x){return JSON.parse(JSON.stringify(x))}
+function nuovoPiano(tp,len,nome,luogo){
+  var L=tp==='gr'?LEN[len||'c']:TIPI.up;
+  return {id:oggi().toString(36)+Math.random().toString(36).slice(2,7),nome:nome||(tp==='gr'?'Pianoforte a coda':'Pianoforte verticale'),luogo:luogo||'',type:tp,len:len||'c',a4:440,stretch:100,single:L.single,dbl:L.dbl,curva:'media',mis:null,prog:{},trovato:{},storico:[],iniziata:0,uso:oggi()};
+}
+function haCorde(pr){for(var m in pr)if((pr[m]||[]).some(function(p){return p&&p.ok}))return true;return false}
+var usato=false; // finche' non c'e' un pianoforte non si scrive nulla, cosi' i dati vecchi restano recuperabili
+function monta(p){usato=true;cur=p;CAMPI.forEach(function(k){cfg[k]=p[k]});prog=p.prog}
+function load(){try{
+  var j=JSON.parse(localStorage.getItem(STORE)||'null');
+  if(j){usato=true;Object.assign(cfg,j.cfg||{});piani=(j.piani||[]).map(pulisci).filter(Boolean);if(j.last)state.last=j.last;
+    var p=piani.filter(function(x){return x.id===j.attuale})[0]||piani[0];if(p)monta(p);return}
+  // versioni precedenti: un solo pianoforte per tipo (i vecchi dati restano dove sono)
+  j=JSON.parse(localStorage.getItem(STORE1)||'null');if(!j)return;
+  var c=j.cfg||{},per=c.per||{},progs=j.progs||{};if(j.last)state.last=j.last;
+  ['a4','tol','win','sens','names','tema','alto'].forEach(function(k){if(c[k]!==undefined)cfg[k]=c[k]});
+  ['up','gr'].forEach(function(t){
+    var v=per[t],pr=progs[t]||{};if(t!==c.type&&!haCorde(pr)&&!(v&&v.mis))return;
+    v=v||{};var p=nuovoPiano(t,v.len);
+    if(v.single!==undefined&&!(t==='gr'&&!v.len&&v.single===8))p.single=v.single;if(v.dbl!==undefined)p.dbl=v.dbl;
+    if(v.stretch!==undefined)p.stretch=v.stretch;if(v.mis){p.mis=v.mis;p.curva=v.curva||'media'}
+    p.a4=cfg.a4;p.prog=pr;if(haCorde(pr))p.iniziata=oggi();piani.push(p);if(t===c.type)monta(p);
+  });
+  if(!cur&&j.prog&&haCorde(j.prog))vecchio=j.prog; // prima della scelta del tipo
+}catch(e){console.error(e)}}
+var vecchio=null;
 var saveT=0;
-function sync(){if(cfg.type){cfg.per[cfg.type]={len:cfg.len,stretch:cfg.stretch,single:cfg.single,dbl:cfg.dbl};progs[cfg.type]=prog}}
+function sync(){if(cur){CAMPI.forEach(function(k){cur[k]=cfg[k]});cur.prog=prog;if(!cur.iniziata&&haCorde(prog))cur.iniziata=oggi()}}
 function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
-function saveNow(){clearTimeout(saveT);sync();try{localStorage.setItem(STORE,JSON.stringify({cfg:cfg,progs:progs,prog:cfg.type?undefined:prog,last:state.last}))}catch(e){}}
+function saveNow(){clearTimeout(saveT);if(!usato)return;sync();try{localStorage.setItem(STORE,JSON.stringify({cfg:cfg,piani:piani,attuale:cur&&cur.id,last:state.last}))}catch(e){}}
 function motore(){return cfg.type==='gr'?(cfg.len==='l'?'gr':'gc'):cfg.type}
 // se il nuovo obiettivo è lontano, la corda torna da accordare
 function ricontrolla(){for(var m in prog)prog[m]=prog[m].map(function(p){return p&&p.ok&&!(p.f&&Math.abs(1200*Math.log2(p.f/baseTarget(+m)))>3*cfg.tol)?p:{ok:false}})}
@@ -651,33 +797,36 @@ function setLen(v){
 function tipo(){return TIPI[cfg.type]||TIPI.gr}
 function setType(t){
   if(t===cfg.type)return;
-  var first=!cfg.type;sync();
-  cfg.type=t;
-  if(first){
-    // dati salvati prima della scelta del tipo: restano al pianoforte scelto ora
-    if(cfg.single===DEF.single&&cfg.dbl===DEF.dbl){cfg.single=TIPI[t].single;cfg.dbl=TIPI[t].dbl}
-    ricontrolla();
+  if(!cur){ // primo avvio
+    var p=nuovoPiano(t,'c');p.a4=cfg.a4;if(vecchio){p.prog=vecchio;vecchio=null}
+    piani.push(p);monta(p);ricontrolla();
   }else{
-    var p=cfg.per[t]||{stretch:100,single:TIPI[t].single,dbl:TIPI[t].dbl};
-    cfg.len=p.len||'c';cfg.stretch=p.stretch;cfg.single=p.single;cfg.dbl=p.dbl;prog=progs[t]||{};
+    var o=cfg.type==='gr'?LEN[cfg.len]:TIPI.up,n=t==='gr'?LEN[cfg.len]:TIPI.up;
+    if(cfg.single===o.single&&cfg.dbl===o.dbl){cfg.single=n.single;cfg.dbl=n.dbl}
+    if(cur.nome===(cfg.type==='gr'?'Pianoforte a coda':'Pianoforte verticale'))cur.nome=t==='gr'?'Pianoforte a coda':'Pianoforte verticale';
+    cfg.type=t;ricontrolla();
   }
-  resetMeas();stopRef();paintType();layoutChanged();saveNow();
+  rinfresca();
 }
+function rinfresca(){resetMeas();stopRef();$('a4v').textContent=(Math.round(cfg.a4*10)/10).toString();paintType();layoutChanged();saveNow()}
+function apriPiano(p){sync();monta(p);p.uso=oggi();state.last=69;state.m=69;state.s=0;if(state.view==='tune')toOverview();rinfresca()}
+function descr(p){return p.type==='gr'?'A coda, '+(p.len==='l'?'lungo':'corto'):'Verticale'}
+function icona(p){return '<svg class="pf" viewBox="0 0 64 48" aria-hidden="true">'+TIPI[p.type].ico+'</svg>'}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})}
 function paintType(){
-  $('brandT').textContent=tipo().brand+' · 88 tasti';
-  var box=$('tipo');box.innerHTML='';
-  ['up','gr'].forEach(function(t){
-    var b=document.createElement('button');b.className=t===cfg.type?'on':'';b.setAttribute('aria-pressed',t===cfg.type);
-    b.innerHTML='<svg class="pf" viewBox="0 0 64 48" aria-hidden="true">'+TIPI[t].ico+'</svg>'+TIPI[t].nome;
-    b.addEventListener('click',function(){setType(t)});box.appendChild(b);
-  });
+  if(!cur)return;
+  $('brandT').textContent=cur.nome;
+  $('btnPiani').innerHTML=icona(cfg)+'<span><b>'+esc(cur.nome)+'</b><small>'+descr(cfg)+(cur.luogo?' · '+esc(cur.luogo):'')+'</small><small style="color:var(--acc)">Tutti i pianoforti ›</small></span>';
 }
 function nStr(m){var k=m-20;return k<=cfg.single?1:(k<=cfg.single+cfg.dbl?2:3)}
 function refPos(n){return n===3?1:0}
 function strOrder(n){return n===3?[1,0,2]:(n===2?[0,1]:[0])}
 function getProg(m){var n=nStr(m),a=prog[m];if(!a)a=prog[m]=[];while(a.length<n)a.push({ok:false});if(a.length>n)a.length=n;return a}
 function keyStatus(m){var a=prog[m];if(!a)return 0;var n=nStr(m),c=0;for(var i=0;i<n&&i<a.length;i++)if(a[i]&&a[i].ok)c++;return c===0?0:(c===n?2:1)}
-function baseTarget(m){return targetFreq(m,cfg.a4,cfg.stretch,motore())}
+function sulMio(){return cfg.curva==='mia'&&!!cfg.mis}
+function cent(m){return sulMio()?cfg.mis.s[m-21]:stretchCents(m,motore())}
+function Bnota(m){return sulMio()?cfg.mis.B[m-21]:priorB(m,motore())}
+function baseTarget(m){return cfg.a4*Math.pow(2,(m-69)/12+cent(m)*cfg.stretch/100/1200)}
 function strTarget(m,s){
   var n=nStr(m),rp=refPos(n),a=getProg(m);
   if(s!==rp&&a[rp]&&a[rp].ok&&a[rp].f)return a[rp].f;
@@ -746,6 +895,7 @@ function rebuildKeyboards(){
   $('lg2').textContent=l(M0+cfg.single,M0+cfg.single+cfg.dbl-1);
   $('lg3').textContent=l(M0+cfg.single+cfg.dbl,M1);
 }
+var finito=false;
 function paintStatus(){
   [kmap,mmap].forEach(function(map){
     for(var m=M0;m<=M1;m++){
@@ -758,6 +908,8 @@ function paintStatus(){
   for(var m=M0;m<=M1;m++){var n=nStr(m);tot+=n;if(keyStatus(m)===2)done++;var a=prog[m];if(a)for(var i=0;i<n&&i<a.length;i++)if(a[i]&&a[i].ok)strs++}
   $('pKeys').textContent=done;$('pStr').textContent=strs;$('pStrTot').textContent=tot;
   $('pBar').style.width=(strs/tot*100)+'%';
+  var u=cur&&cur.storico[0];$('pUlt').textContent=u?'Ultima accordatura: '+giorno(u.al):'';
+  finito=done===88;$('btnNext').textContent=finito?'Concludi accordatura':'Continua dal prossimo';
 }
 var prevSel=null;
 function paintSel(){
@@ -907,7 +1059,7 @@ function markManual(){
 /* ---------- audio ---------- */
 var audio={ctx:null,stream:null,an:null,buf:null,running:false,starting:false,demo:false,tried:false,level:-120,sig:false,wl:null};
 var meas={c:null,disp:0,f:null,valid:false,hold:false,partials:null,B:null,sigma:null,lock:0,bad:0,ema:null,lastValid:0,lvls:[],snd:false,note:'idle'};
-function resetMeas(){meas.c=null;meas.valid=false;meas.hold=false;meas.partials=null;meas.lock=0;meas.bad=0;meas.ema=null;meas.f=null;meas.B=null;meas.sigma=null;meas.note=audio.running?'wait':'idle';setSounding(false);paintMeas()}
+function resetMeas(){meas.prime=[];meas.c=null;meas.valid=false;meas.hold=false;meas.partials=null;meas.lock=0;meas.bad=0;meas.ema=null;meas.f=null;meas.B=null;meas.sigma=null;meas.note=audio.running?'wait':'idle';setSounding(false);paintMeas()}
 function ensureCtx(){
   if(!audio.ctx){var AC=window.AudioContext||window.webkitAudioContext;audio.ctx=new AC({latencyHint:'interactive'})}
   return audio.ctx;
@@ -962,16 +1114,19 @@ function loop(){clearTimeout(loopT);if(!audio.running)return;try{step()}catch(e)
 var refPlaying=false;
 function step(){
   var now=performance.now();
+  // con la misura aperta l'accordatore non deve toccare i progressi
+  if(mis.aperta&&(audio.demo||!mis.on)){if(audio.demo&&mis.on)misDemo(now);return}
   if(audio.demo){
     var t=(now-demo.t0)/1000,c=demo.c0*Math.exp(-t/6)+0.35*Math.sin(t*1.7)*Math.exp(-t/9);
     var lv=t<14?-30-t*1.2:-80;audio.level=lv;
     meterSet(lv);
     var sig=lv>-60;handleSignal(sig,lv);
     if(sig){var f=strTarget(state.m,state.s),f1=f*Math.pow(2,c/1200);
-      handleResult({ok:true,f1:f1,cents:c,B:priorB(state.m,motore()),sigma:.2,partials:[1,2,3,4,5,6].map(function(n){return {n:n,f:f*n,snr:40-n*3,used:true}}) },now)}
+      handleResult({ok:true,f1:f1,cents:c,B:Bnota(state.m),sigma:.2,partials:[1,2,3,4,5,6].map(function(n){return {n:n,f:f*n,snr:40-n*3,used:true}}) },now)}
     return;
   }
   if(!audio.an)return;
+  if(mis.on){misAscolta(now);return}
   audio.an.getFloatTimeDomainData(audio.buf);
   var buf=audio.buf,L=buf.length,s=0,pk=0;
   for(var i=L-4096;i<L;i++){var v=buf[i];s+=v*v;var av=v<0?-v:v;if(av>pk)pk=av}
@@ -979,12 +1134,12 @@ function step(){
   meterSet(lv);
   var on=audio.sig?lv>cfg.sens-4:lv>cfg.sens;
   handleSignal(on,lv);
-  if(refPlaying||!on)return;
+  if(refPlaying||!on||state.view!=='tune')return;
   var N=cfg.win,fs=audio.ctx.sampleRate;
   var x=N===L?buf:buf.subarray(L-N);
   var sp=spectrumDb(x,N,2,fs);
   var m=state.m,f1t=strTarget(m,state.s);
-  var r=analyzeSpectrum(sp.db,sp.df,fs,f1t,priorB(m,motore()),{snrMin:14,fMax:5000});
+  var r=analyzeSpectrum(sp.db,sp.df,fs,f1t,Bnota(m),{snrMin:14,fMax:5000});
   r.clip=pk>.98;
   handleResult(r,now);
 }
@@ -992,7 +1147,7 @@ function meterSet(lv){$('meterI').style.transform='scaleX('+clamp((lv+70)/60,0,1
 function handleSignal(on,lv){
   var l=meas.lvls;l.push(lv);if(l.length>4)l.shift();
   var strike=on&&Math.min.apply(null,l)<lv-9&&l.length>2;
-  if(strike){meas.ema=null;meas.lock=0}
+  if(strike){meas.prime=[];meas.ema=null;meas.lock=0}
   if(on!==audio.sig){audio.sig=on;setSounding(on);if(!on){meas.hold=true;paintMeas()}}
 }
 function setSounding(on){
@@ -1010,6 +1165,9 @@ function handleResult(r,now){
   if(meas.c<-100||meas.c>100){meas.note='far'}
   // blocco accordatura
   var a=getProg(state.m),p=a[state.s],tol=cfg.tol;
+  if(cur&&!audio.demo&&!p.ok&&state.s===refPos(nStr(state.m))&&cur.trovato[state.m]===undefined&&r.sigma<=3&&Math.abs(c)<=100){
+    meas.prime.push(c);if(meas.prime.length>=4)cur.trovato[state.m]=Math.round(meas.prime.sort(function(x,y){return x-y})[1]*10)/10;
+  }
   if(Math.abs(meas.c)<=tol&&r.sigma<=Math.max(1.5,tol)){
     meas.lock++;meas.bad=0;
     if(meas.lock>=5&&!p.ok)lockString(meas.c,r.f1);
@@ -1160,16 +1318,16 @@ function adatta(da){
   st.innerHTML=prima;
   sizeGauge();
 }
-function ridisegna(){adatta();if(!isAnimating()){VR=targetRect();applyVR()}}
+function ridisegna(){var f=document.activeElement;if(f&&/INPUT|TEXTAREA/.test(f.tagName)&&f.type!=='range')return;adatta();if(!isAnimating()){VR=targetRect();applyVR()}}
 window.addEventListener('resize',ridisegna);
 if(window.visualViewport)visualViewport.addEventListener('resize',ridisegna);
 
 /* ---------- aggiornamento ---------- */
-var VERSIONE='29.12.2026.17.17';
+var VERSIONE='29.12.2026.18.36';
 function controllaVersione(){
   if(window!==window.top||!/^http/.test(location.protocol))return;
   fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
-    if(!j||j.v===VERSIONE||location.search==='?v='+j.v||state.view!=='overview'||audio.running)return;
+    if(!j||j.v===VERSIONE||location.search==='?v='+j.v||state.view!=='overview'||audio.running||document.querySelector('.sheet.show'))return;
     saveNow();location.replace(location.pathname+'?v='+j.v);
   }).catch(function(){});
 }
@@ -1211,7 +1369,12 @@ function renderSettings(){
   seg('segTipo',[['up','Verticale'],['gr','A coda']],function(){return cfg.type},setType);
   $('setLen').style.display=cfg.type==='gr'?'':'none';
   seg('segLen',[['c','Corto · fino a 1,75 m'],['l','Lungo · oltre 1,75 m']],function(){return cfg.len},setLen);
-  $('stretchD').textContent='0% è il temperamento equabile puro. '+(cfg.type==='up'?TIPI.up:{stretchD:LEN[cfg.len].d}).stretchD+' Non è misurata sul tuo strumento.';$('cordeD').textContent=tipo().cordeD;
+  $('stretchD').textContent=sulMio()?'100% applica la curva misurata sul tuo pianoforte, 0% il temperamento equabile puro.':'0% è il temperamento equabile puro. '+(cfg.type==='up'?TIPI.up:{stretchD:LEN[cfg.len].d}).stretchD;
+  $('curvaD').textContent=cfg.mis?'La tua curva è stata misurata il '+cfg.mis.data+' su '+cfg.mis.n+' note di questo '+(cfg.type==='up'?'verticale':'coda')+'.':'La curva media va bene per molti pianoforti. Quella su misura si calcola ascoltando una decina di note del tuo.';
+  seg('segCurva',[['media','Media'],['mia','Su misura']],function(){return cfg.curva},scegliCurva);
+  $('segCurva').children[1].disabled=!cfg.mis;
+  $('btnMisura').textContent=cfg.mis?'Misura di nuovo':'Misura il pianoforte';
+  $('cordeD').textContent=tipo().cordeD;
   $('stretch').value=cfg.stretch;$('stretchV').textContent=cfg.stretch+'%';
   seg('segTol',[[.5,'0,5 ¢'],[1,'1 ¢'],[2,'2 ¢']],function(){return cfg.tol},function(v){cfg.tol=v;onCfg()});
   seg('segWin',[[16384,'Rapida'],[32768,'Precisa']],function(){return cfg.win},function(v){cfg.win=v;onCfg()});
@@ -1231,6 +1394,226 @@ function onCfg(rebuild){
 function layoutChanged(){rebuildKeyboards();renderSettings();if(state.view==='tune'){if(state.s>=nStr(state.m))state.s=0;renderTune()}save();focusUpdate()}
 function focusUpdate(){if(!isAnimating()){VR=targetRect();applyVR()}}
 
+/* ---------- elenco dei pianoforti ---------- */
+function pianiMostra(h){$('pianiIn').innerHTML=h;$('pianiIn').scrollTop=0;$('piani').classList.add('show')}
+function pianiChiudi(){saveNow();$('piani').classList.remove('show');if(!cur){$('chooser').classList.add('show');return}paintType();ridisegna()}
+function contaP(p){
+  var tasti=0,corde=0,tot=0;
+  for(var m=21;m<=108;m++){var k=m-20,n=k<=p.single?1:(k<=p.single+p.dbl?2:3),c=0,a=p.prog[m]||[];tot+=n;for(var i=0;i<n;i++)if(a[i]&&a[i].ok)c++;corde+=c;if(c===n)tasti++}
+  return {tasti:tasti,corde:corde,tot:tot};
+}
+function statoP(p){
+  var c=contaP(p),u=p.storico[0];
+  if(c.corde)return '<b style="color:var(--acc);font-size:14px">In corso</b>'+c.tasti+' / 88 tasti';
+  return u?'Accordato il<br>'+giorno(u.al):'Da accordare';
+}
+function pianiApri(){
+  sync();
+  var L=piani.slice().sort(function(a,b){return (b===cur)-(a===cur)||b.uso-a.uso});
+  pianiMostra('<h2>I miei pianoforti</h2><div class="p-lista">'+L.map(function(p){return '<button class="pianoBtn'+(p===cur?' aperto':'')+'" data-id="'+esc(p.id)+'">'+icona(p)+'<span><b>'+esc(p.nome)+'</b><small>'+descr(p)+(p.luogo?' · '+esc(p.luogo):'')+(p===cur?' · aperto':'')+'</small></span><span class="st num">'+statoP(p)+'</span></button>'}).join('')+'</div>'+
+    '<div class="m-riga"><button class="btn" id="pChiudi">Chiudi</button><button class="btn pri" id="pNuovo">Aggiungi un pianoforte</button></div>'+
+    '<h3>Copia di sicurezza</h3><p>I dati sono solo su questo dispositivo e si perdono togliendo l\'app dalla Home. Salva una copia ogni tanto: puoi ricaricarla qui o su un altro iPad.</p><div class="m-riga" style="margin-top:0"><button class="btn" id="pEsporta">Salva una copia</button><button class="btn" id="pImporta">Ricarica una copia</button></div><p id="pMsg" style="margin:10px 0 0" aria-live="polite"></p><input type="file" id="pFile" accept=".json,application/json" style="display:none">');
+  $('pianiIn').querySelectorAll('[data-id]').forEach(function(b){b.onclick=function(){pianoScheda(piani.filter(function(p){return p.id===b.dataset.id})[0])}});
+  su('pChiudi',pianiChiudi);su('pNuovo',pianoNuovo);su('pEsporta',esporta);
+  su('pImporta',function(){$('pFile').click()});$('pFile').onchange=function(){if(this.files[0])importa(this.files[0])};
+}
+function pianoNuovo(){
+  var tp='gr',len='c';
+  pianiMostra('<h2>Nuovo pianoforte</h2><label class="campo">Nome<input id="nNome" maxlength="60" placeholder="Per esempio: Mezzacoda della scuola" autocomplete="off"></label><label class="campo">Luogo o cliente (facoltativo)<input id="nLuogo" maxlength="80" autocomplete="off"></label><div class="campo">Tipo<div class="seg" id="nTipo" style="margin-top:6px"></div></div><div class="campo" id="nLenB">Lunghezza<div class="seg" id="nLen" style="margin-top:6px"></div></div><div class="m-riga"><button class="btn" id="nAnn">Indietro</button><button class="btn pri" id="nOk">Aggiungi e apri</button></div>');
+  var dis=function(){seg('nTipo',[['up','Verticale'],['gr','A coda']],function(){return tp},function(v){tp=v;dis()});seg('nLen',[['c','Corto · fino a 1,75 m'],['l','Lungo · oltre 1,75 m']],function(){return len},function(v){len=v});$('nLenB').style.display=tp==='gr'?'':'none'};dis();
+  su('nAnn',pianiApri);su('nOk',function(){var p=nuovoPiano(tp,len,$('nNome').value.trim(),$('nLuogo').value.trim());piani.push(p);document.activeElement.blur();apriPiano(p);pianiChiudi()});
+}
+function rigaStorico(s){
+  var q=s.dal&&giorno(s.dal)!==giorno(s.al)?giorno(s.dal)+' – '+giorno(s.al):giorno(s.al);
+  var d=[(s.tasti===88?'completa':s.tasti+' tasti su 88'),'La4 '+String(s.a4).replace('.',',')+' Hz','curva '+(s.curva==='mia'?'su misura':'media')];
+  var tr=s.media===null||s.media===undefined?'':'<small>Prima di accordare era in media '+(Math.abs(s.media)<.5?'giusto':Math.abs(s.media).toFixed(1).replace('.',',')+' cent '+(s.media<0?'calante':'crescente'))+' ('+s.note+(s.note===1?' nota':' note')+')</small>';
+  return '<div class="stor num"><b>'+q+'</b><small>'+d.join(' · ')+'</small>'+tr+'</div>';
+}
+function concludi(p){
+  sync();var c=contaP(p),k=Object.keys(p.trovato),som=0;k.forEach(function(m){som+=p.trovato[m]});
+  p.storico.unshift({dal:p.iniziata||oggi(),al:oggi(),tasti:c.tasti,corde:c.corde,tot:c.tot,a4:p.a4,curva:p.curva,media:k.length?Math.round(som/k.length*10)/10:null,note:k.length,trovato:p.trovato});
+  p.prog={};p.trovato={};p.iniziata=0;if(p===cur){prog=p.prog;rinfresca()}saveNow();
+}
+function dueTocchi(id,testo,f){var b=$(id),t0=b.textContent,on=0;b.onclick=function(){if(on){f();return}on=1;b.textContent=testo;setTimeout(function(){on=0;b.textContent=t0},4000)}}
+function pianoScheda(p){
+  sync();var c=contaP(p);
+  pianiMostra('<h2>'+esc(p.nome)+'</h2><p>'+descr(p)+' · La4 '+String(p.a4).replace('.',',')+' Hz · curva '+(p.curva==='mia'?'su misura':'media')+'</p>'+
+    (c.corde?'<div class="m-riga" style="margin:0 0 4px"><div style="flex:1 1 220px"><b>Accordatura in corso</b><p style="margin:4px 0 0" class="num">Iniziata il '+giorno(p.iniziata||oggi())+' · '+c.tasti+' / 88 tasti</p></div><button class="btn'+(c.tasti===88?' pri':'')+'" id="sFine">Concludi accordatura</button></div>':'')+
+    '<h3>Storico</h3>'+(p.storico.length?p.storico.map(rigaStorico).join(''):'<p>Ancora nessuna accordatura conclusa. Quando ne concludi una, la trovi qui con la data e quanto il pianoforte era scordato.</p>')+
+    '<h3>Dati</h3><label class="campo">Nome<input id="sNome" maxlength="60" autocomplete="off"></label><label class="campo">Luogo o cliente<input id="sLuogo" maxlength="80" autocomplete="off"></label><label class="campo">Appunti<textarea id="sNote" maxlength="1000"></textarea></label>'+
+    '<div class="m-riga"><button class="btn" id="sInd">Indietro</button>'+(p===cur?'':'<button class="btn pri" id="sApri">Apri questo pianoforte</button>')+'<button class="btn pericolo" id="sElim">Elimina</button></div>');
+  $('sNome').value=p.nome;$('sLuogo').value=p.luogo;$('sNote').value=p.appunti||'';
+  $('sNome').onchange=function(){p.nome=this.value.trim()||p.nome;saveNow();paintType()};
+  $('sLuogo').onchange=function(){p.luogo=this.value.trim();saveNow();paintType()};
+  $('sNote').onchange=function(){p.appunti=this.value;saveNow()};
+  su('sInd',pianiApri);
+  if($('sApri'))su('sApri',function(){apriPiano(p);pianiChiudi()});
+  if($('sFine')){var fine=function(){concludi(p);pianoScheda(p)};if(c.tasti===88)su('sFine',fine);else dueTocchi('sFine','Mancano '+(88-c.tasti)+' tasti: concludo?',fine)}
+  dueTocchi('sElim','Elimina anche lo storico?',function(){
+    piani=piani.filter(function(x){return x!==p});
+    if(p===cur){cur=null;if(piani.length)apriPiano(piani.slice().sort(function(a,b){return b.uso-a.uso})[0])}
+    if(!cur){prog={};cfg=Object.assign(cfg,{type:null,curva:'media',mis:null,len:'c',stretch:100});if(state.view==='tune')toOverview();saveNow();$('piani').classList.remove('show');$('chooser').classList.add('show');return}
+    saveNow();pianiApri();
+  });
+}
+// controlla un pianoforte letto dalla memoria o da una copia: solo campi noti e del tipo giusto
+function pulisci(x){
+  if(!x||typeof x!=='object'||(x.type!=='up'&&x.type!=='gr'))return null;
+  var N=function(v,a,b,d){return typeof v==='number'&&v>=a&&v<=b?v:d},T=function(v,n){return typeof v==='string'?v.slice(0,n):''};
+  var p=nuovoPiano(x.type,x.len==='l'?'l':'c',T(x.nome,60),T(x.luogo,80));
+  p.id=T(x.id,40)||p.id;p.appunti=T(x.appunti,1000);p.a4=N(x.a4,380,480,440);p.stretch=N(x.stretch,0,150,100);p.single=N(x.single,0,40,p.single);p.dbl=N(x.dbl,0,60,p.dbl);p.iniziata=N(x.iniziata,0,1e14,0);p.uso=N(x.uso,0,1e14,0);
+  var num=function(a){return Array.isArray(a)&&a.length===88&&a.every(function(v){return typeof v==='number'&&isFinite(v)})};
+  if(x.mis&&num(x.mis.s)&&num(x.mis.B)){p.mis={s:x.mis.s,B:x.mis.B,n:N(x.mis.n,1,88,10),data:T(x.mis.data,20)};if(x.curva==='mia')p.curva='mia'}
+  for(var m=21;m<=108;m++){
+    var a=x.prog&&x.prog[m];if(Array.isArray(a))p.prog[m]=a.slice(0,3).map(function(q){return q&&q.ok===true?{ok:true,c:N(q.c,-200,200,null),f:N(q.f,10,6000,undefined)}:{ok:false}});
+    if(x.trovato&&typeof x.trovato[m]==='number')p.trovato[m]=N(x.trovato[m],-200,200,0);
+  }
+  if(Array.isArray(x.storico))p.storico=x.storico.filter(function(s){return s&&typeof s.al==='number'}).map(function(s){var tr={};for(var m=21;m<=108;m++)if(s.trovato&&typeof s.trovato[m]==='number')tr[m]=s.trovato[m];
+    return {dal:N(s.dal,0,1e14,s.al),al:s.al,tasti:N(s.tasti,0,88,0),corde:N(s.corde,0,300,0),tot:N(s.tot,0,300,0),a4:N(s.a4,380,480,440),curva:s.curva==='mia'?'mia':'media',media:N(s.media,-200,200,null),note:N(s.note,0,88,0),trovato:tr}});
+  return p;
+}
+async function esporta(){
+  sync();saveNow();
+  var nome='key-by-key-pianoforti-'+new Date().toISOString().slice(0,10)+'.json',testo=JSON.stringify({app:'Key by Key',versione:1,salvato:oggi(),piani:piani});
+  try{
+    var f=new File([testo],nome,{type:'application/json'});
+    if(IOS&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});$('pMsg').textContent='Copia pronta. Se hai scelto «Salva su File», la trovi lì.';return}
+  }catch(e){if(e&&e.name==='AbortError')return}
+  var u=URL.createObjectURL(new Blob([testo],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=nome;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},5000);
+  $('pMsg').textContent='Copia salvata come '+nome+'.';
+}
+function importa(file){
+  var R=new FileReader();R.onload=function(){
+    var j=null;try{j=JSON.parse(R.result)}catch(e){}
+    var L=j&&Array.isArray(j.piani)?j.piani.map(pulisci).filter(Boolean):[];
+    if(!L.length){$('pMsg').textContent='Questo file non contiene pianoforti di Key by Key.';return}
+    sync();var nuovi=0,agg=0,id=cur&&cur.id;
+    L.forEach(function(p){var i=piani.map(function(x){return x.id}).indexOf(p.id);if(i<0){piani.push(p);nuovi++}else if(p.uso>piani[i].uso||p.storico.length>piani[i].storico.length){piani[i]=p;agg++}});
+    var c=piani.filter(function(x){return x.id===id})[0]||piani[0];
+    // appena reinstallata: il pianoforte vuoto creato all'avvio lascia il posto a quelli ricaricati
+    if(nuovi&&cur&&!haCorde(cur.prog)&&!cur.storico.length&&!cur.mis&&!cur.luogo&&/^Pianoforte (a coda|verticale)$/.test(cur.nome)&&c===cur){piani=piani.filter(function(x){return x!==cur});c=L.slice().sort(function(a,b){return b.uso-a.uso})[0]}
+    cur=null;monta(c);rinfresca();pianiApri();
+    $('pMsg').textContent='Ricaricati: '+nuovi+' nuovi, '+agg+' aggiornati.';
+  };R.readAsText(file);
+}
+
+/* ---------- curva su misura ---------- */
+var mis={on:false,note:[],i:0,dati:{},letture:[],t0:0,avviato:false,demo:false,pausa:0};
+var SERVONO=9;
+// quante corde gia' accordate finirebbero lontane dal nuovo obiettivo
+function quanteLontane(prova){
+  var c=cfg.curva,m0=cfg.mis;cfg.curva=prova.curva;cfg.mis=prova.mis;var n=0;
+  for(var m in prog)prog[m].forEach(function(p){if(p&&p.ok&&p.f&&Math.abs(1200*Math.log2(p.f/baseTarget(+m)))>3*cfg.tol)n++});
+  cfg.curva=c;cfg.mis=m0;return n;
+}
+function corde(n){return n===1?'1 corda già accordata tornerà':n+' corde già accordate torneranno'}
+function usaCurva(v){cfg.curva=v;ricontrolla();resetMeas();stopRef();layoutChanged();saveNow()}
+var armata='';
+function scegliCurva(v){
+  if(v===cfg.curva)return;
+  var n=quanteLontane({curva:v,mis:cfg.mis});
+  if(n&&armata!==v){armata=v;setTimeout(function(){$('curvaD').textContent='Con questa curva '+corde(n)+' da accordare. Tocca di nuovo per confermare.'},0);return}
+  armata='';usaCurva(v);
+}
+function misHTML(h){$('misIn').innerHTML=h;$('misIn').scrollTop=0}
+function su(id,f){$(id).onclick=f}
+function misApri(){
+  $('sheet').classList.remove('show');$('mis').classList.add('show');
+  mis.aperta=true;mis.on=false;mis.note=noteCampione(cfg.single,cfg.single+cfg.dbl);mis.i=0;mis.dati={};mis.demo=false;
+  misHTML('<h2>Curva su misura</h2><p>Suoni '+mis.note.length+' note, dal basso all\'acuto. L\'app misura le corde del tuo pianoforte e calcola di quanto allungare le ottave. Servono circa cinque minuti.</p><ul><li>Fai suonare <b>una sola corda</b> per nota: silenzia le altre '+tipo().mute+'.</li><li>Suona con decisione e tieni premuto il tasto finché la barra è piena.</li><li>Non serve che il pianoforte sia già accordato. Va bene se ogni nota è entro mezzo semitono.</li><li>Meglio in una stanza silenziosa, con l\'iPad vicino alle corde.</li></ul><div class="m-riga"><button class="btn" id="mAnn">Annulla</button><button class="btn pri" id="mVia">Comincia</button></div>');
+  su('mAnn',misChiudi);su('mVia',misVia);
+}
+async function misVia(){
+  mis.avviato=!audio.running;
+  if(!audio.running)await startListening();
+  if(!audio.running){
+    misHTML('<h2>Serve il microfono</h2><p>'+$('ctaMsg').textContent+'</p><div class="m-riga"><button class="btn" id="mAnn">Annulla</button><button class="btn" id="mSim">Prova con una simulazione</button></div>');
+    su('mAnn',misChiudi);su('mSim',function(){startDemo();mis.avviato=true;mis.demo=true;misNota()});return;
+  }
+  mis.demo=!!audio.demo;misNota();
+}
+function misChiudi(){mis.on=false;mis.aperta=false;clearTimeout(mis.pausa);if(mis.avviato&&audio.running)stopListening();mis.avviato=false;$('mis').classList.remove('show');resetMeas();paintMeas()}
+function misTasti(){
+  var s='<svg class="m-tasti" viewBox="0 0 '+KB_W+' '+KEY_H+'" preserveAspectRatio="none" aria-hidden="true">';
+  [true,false].forEach(function(b){keys.forEach(function(k){if(k.white!==b)return;
+    var j=mis.note.indexOf(k.m),c=j<0?(b?'#efe9db':'#2a1512'):(k.m===mis.note[mis.i]?'#f3c565':(mis.dati[k.m]?'#55d69a':'#d59a83'));
+    s+=b?'<rect x="'+k.x+'" y="0" width="'+(WW-1.5)+'" height="'+KEY_H+'" fill="'+c+'"/>':'<rect x="'+(k.cx-BW/2)+'" y="0" width="'+BW+'" height="'+BLK_H+'" fill="'+c+'"/>'})});
+  return s+'</svg>';
+}
+function misNota(){
+  clearTimeout(mis.pausa);
+  if(mis.i>=mis.note.length){misFine();return}
+  var m=mis.note[mis.i],n=nStr(m);
+  mis.on=true;mis.letture=[];mis.t0=0;mis.colpi=0;mis.demoT=performance.now();audio.sig=false;
+  misHTML('<h2>Nota '+(mis.i+1)+' di '+mis.note.length+(mis.demo?' · simulazione':'')+'</h2>'+misTasti()+'<div class="m-nota">'+noteName(m,cfg.names)+'<span style="font-size:.6em;color:var(--acc)">'+oct(m)+'</span></div><div class="m-sotto">tasto '+(m-20)+' di 88 · '+(n===1?'una corda':(n===2?'due corde: silenziane una ':'tre corde: silenziane due ')+tipo().mute)+'</div><div class="m-stato" id="mStato"></div><div class="bar"><i id="mBar"></i></div><div class="m-riga"><button class="btn" id="mAnn">Annulla</button><button class="btn" id="mInd"'+(mis.i?'':' disabled style="opacity:.45"')+'>Nota precedente</button><button class="btn" id="mSal">Salta</button></div>');
+  su('mAnn',misChiudi);su('mInd',function(){mis.i--;misNota()});su('mSal',function(){delete mis.dati[m];mis.i++;misManca()});
+  misStato('Suona '+noteName(m,cfg.names)+oct(m),'con decisione, tenendo premuto il tasto');
+}
+function misStato(a,b){var e=$('mStato');if(e)e.innerHTML=a+(b?'<small>'+b+'</small>':'')}
+function misLettura(r){
+  var m=mis.note[mis.i];mis.letture.push(r);if(mis.letture.length>60)mis.letture.shift();
+  var e=stimaB(mis.letture,m,motore());mis.stima=e;
+  $('mBar').style.width=Math.min(100,e.n/SERVONO*100)+'%';
+  if(e.ok){
+    mis.on=false;mis.dati[m]=e.B;misStato('<span class="c-ok">Misurata ✓</span>');
+    mis.pausa=setTimeout(function(){mis.i++;misManca()},900);
+  }else if(e.n>=SERVONO&&e.strano)misStato('Lettura insolita','controlla il tasto e che suoni una corda sola, oppure salta');
+  else if(e.n>=SERVONO)misStato('Letture poco stabili','silenzia bene le altre corde e suona di nuovo');
+  else misStato('Ascolto…','tieni premuto il tasto');
+}
+function misAscolta(now){
+  audio.an.getFloatTimeDomainData(audio.buf);
+  var buf=audio.buf,L=buf.length,s=0;for(var i=L-4096;i<L;i++)s+=buf[i]*buf[i];
+  var lv=10*Math.log10(s/4096+1e-12),m=mis.note[mis.i],fs=audio.ctx.sampleRate;meterSet(lv);
+  var on=mis.t0?lv>cfg.sens-4:lv>cfg.sens;
+  if(!on){if(mis.t0){mis.t0=0;if(mis.stima&&!mis.stima.ok)misStato('Ancora un colpo',mis.stima.n?'la barra riparte da dov\'era':'suona più forte o avvicina l\'iPad')}return}
+  if(!mis.t0){mis.t0=now;mis.colpi++;mis.stima={ok:false,n:mis.stima&&mis.letture.length?mis.stima.n:0};misStato('Ascolto…','tieni premuto il tasto')}
+  if(now-mis.t0<(m>85?450:750))return; // lascia passare l'attacco
+  var sp=spectrumDb(buf,L,2,fs);
+  misLettura(analyzeSpectrum(sp.db,sp.df,fs,baseTarget(m),priorB(m,motore()),{snrMin:14,fMax:9000}));
+}
+function misDemo(now){
+  if(now-mis.demoT<900)return;
+  var m=mis.note[mis.i],p=[];for(var n=1;n<=8;n++)p.push({n:n,used:true});
+  misLettura({ok:true,cents:0,partials:p,B:priorB(m,motore())*(m<=cfg.single+cfg.dbl+20?1.35:1.1)*(1+.02*Math.sin(m*7+now))});
+}
+function misFine(){
+  mis.on=false;
+  var brk=cfg.single+cfg.dbl,P=mis.note.filter(function(m){return mis.dati[m]}).map(function(m){return [m,mis.dati[m]]});
+  var gravi=P.filter(function(p){return p[0]<=brk+20}).length;
+  if(P.length<5||gravi<2||P.length-gravi<3){
+    misHTML('<h2>Servono più note</h2><p>Hai misurato '+P.length+' note su '+mis.note.length+'. Per calcolare la curva ne servono almeno cinque, di cui due con le corde avvolte dei bassi e tre più in alto.</p><div class="m-riga"><button class="btn" id="mAnn">Annulla</button><button class="btn pri" id="mRip">Completa le note mancanti</button></div>');
+    su('mAnn',misChiudi);su('mRip',function(){mis.note=mis.note.filter(function(m){return !mis.dati[m]}).concat(mis.note.filter(function(m){return mis.dati[m]}));mis.i=0;misManca()});return;
+  }
+  var Bf=adattaB(P,brk,motore()),s=curvaDaB(Bf),B=[];for(var m=21;m<=108;m++)B.push(+Bf(m).toPrecision(4));
+  var strana=s[0]<-70||s[0]>0||s[87]>75||s[87]<5;
+  var nuova={s:s,B:B,n:P.length,data:new Date().toLocaleDateString('it-IT')},lont=quanteLontane({curva:'mia',mis:nuova});
+  var f=function(x){return (x>0?'+':'−')+Math.abs(Math.round(x))},md=function(m){return stretchCents(m,motore())};
+  misHTML('<h2>'+(mis.demo?'Curva di esempio':'La curva del tuo pianoforte')+'</h2>'+misGrafico(s)+'<p>A La0 '+f(s[0])+' cent (la media è '+f(md(21))+'), a Do8 '+f(s[87])+' cent (la media è '+f(md(108))+'). Misurate '+P.length+' note su '+mis.note.length+'.'+(strana?' <b style="color:var(--bad)">Il risultato è insolito: conviene ripetere la misura prima di usarlo.</b>':'')+'</p>'+
+    (mis.demo?'<p>È una simulazione, quindi non viene salvata.</p>':(lont?'<p>Se la usi adesso, '+corde(lont)+' da accordare. Puoi anche attivarla più tardi dalle impostazioni.</p>':''))+
+    '<div class="m-riga">'+(mis.demo?'<button class="btn pri" id="mAnn">Chiudi</button>':'<button class="btn" id="mRip">Ripeti</button><button class="btn" id="mDopo">Salva per dopo</button><button class="btn pri" id="mUsa">Usa questa curva</button>')+'</div>');
+  if(mis.demo){su('mAnn',misChiudi);return}
+  su('mRip',function(){mis.dati={};mis.i=0;misNota()});
+  // se la curva misurata e' gia' in uso, "per dopo" torna alla media
+  su('mDopo',function(){cfg.mis=nuova;if(cfg.curva==='mia'){misChiudi();usaCurva('media')}else{saveNow();misChiudi()}});
+  su('mUsa',function(){cfg.mis=nuova;misChiudi();usaCurva('mia')});
+}
+function misManca(){while(mis.i<mis.note.length&&mis.dati[mis.note[mis.i]])mis.i++;misNota()}
+function misGrafico(s){
+  var W=640,H=250,l=44,r=12,a=14,b=30,lo=-10,hi=10,i,md=[];
+  for(i=0;i<88;i++){md.push(stretchCents(i+21,motore()));lo=Math.min(lo,s[i],md[i]);hi=Math.max(hi,s[i],md[i])}
+  lo=Math.floor(lo/10)*10;hi=Math.ceil(hi/10)*10;
+  var X=function(k){return l+k/87*(W-l-r)},Y=function(c){return a+(hi-c)/(hi-lo)*(H-a-b)};
+  var pt=function(v){return v.map(function(c,k){return (k?'L':'M')+X(k).toFixed(1)+' '+Y(c).toFixed(1)}).join('')};
+  var g='<svg class="m-graf" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Curva misurata a confronto con la curva media">';
+  for(var c=lo;c<=hi;c+=(hi-lo>70?20:10))g+='<path d="M'+l+' '+Y(c).toFixed(1)+'H'+(W-r)+'" stroke="'+(c===0?'#8a6d62':'#4a2720')+'"/><text x="'+(l-8)+'" y="'+(Y(c)+4).toFixed(1)+'" text-anchor="end">'+(c>0?'+':(c<0?'−':''))+Math.abs(c)+'</text>';
+  [21,33,45,57,69,81,93,105].forEach(function(m){g+='<text x="'+X(m-21).toFixed(1)+'" y="'+(H-8)+'" text-anchor="middle">'+fullName(m)+'</text>'});
+  g+='<path d="'+pt(md)+'" fill="none" stroke="#bfa397" stroke-width="2" stroke-dasharray="5 5"/><path d="'+pt(s)+'" fill="none" stroke="#f3c565" stroke-width="3.5"/>';
+  Object.keys(mis.dati).forEach(function(m){g+='<circle cx="'+X(m-21).toFixed(1)+'" cy="'+Y(s[m-21]).toFixed(1)+'" r="4.5" fill="#f3c565"/>'});
+  g+='<path d="M'+(l+16)+' 26h26" stroke="#f3c565" stroke-width="3.5"/><text class="tua" x="'+(l+50)+'" y="30">'+(mis.demo?'esempio':'la tua')+'</text><path d="M'+(l+16)+' 46h26" stroke="#bfa397" stroke-width="2" stroke-dasharray="5 5"/><text x="'+(l+50)+'" y="50">media</text>';
+  return g+'</svg>';
+}
+
 /* ---------- eventi ---------- */
 function init(){
   load();applyTema();
@@ -1239,7 +1622,12 @@ function init(){
   paintType();
   $('icoUp').innerHTML=TIPI.up.ico;$('icoGr').innerHTML=TIPI.gr.ico;
   ['up','gr'].forEach(function(t){$(t==='up'?'chUp':'chGr').onclick=function(){$('chooser').classList.remove('show');setType(t)}});
-  if(!cfg.type)$('chooser').classList.add('show');
+  if(!cur)$('chooser').classList.add('show');
+  $('chCopia').onclick=function(){$('chooser').classList.remove('show');pianiApri();$('pFile').click()};
+  $('btnPiani').onclick=pianiApri;
+  $('piani').addEventListener('click',function(e){if(e.target===$('piani'))pianiChiudi()});
+  window.addEventListener('pagehide',saveNow);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)saveNow()});
   rebuildKeyboards();
   attachPointer($('kbd'),function(){return kmap},true);attachPointer($('mini'),function(){return mmap},true);
   VR=OVR;applyVR();
@@ -1247,13 +1635,14 @@ function init(){
   $('semDn').onclick=function(){selectKey(state.m-1)};$('semUp').onclick=function(){selectKey(state.m+1)};
   $('octDn').onclick=function(){selectKey(state.m-12)};$('octUp').onclick=function(){selectKey(state.m+12)};
   $('btnStartA4').onclick=function(){selectKey(69)};
-  $('btnNext').onclick=function(){var n=nextIncomplete(state.last-1);if(n)selectKey(n);else selectKey(69)};
+  $('btnNext').onclick=function(){if(finito){pianoScheda(cur);return}var n=nextIncomplete(state.last-1);if(n)selectKey(n);else selectKey(69)};
   $('btnNextKey').onclick=function(){selectKey(state.m+1)};
   $('btnRef').onclick=toggleRef;$('btnMark').onclick=markManual;
   $('btnMic').onclick=function(){if(audio.running)stopListening();else{startListening()}};
   $('ctaMic').onclick=function(){startListening()};$('ctaDemo').onclick=startDemo;
-  $('btnSet').onclick=function(){renderSettings();$('sheet').classList.add('show')};
+  $('btnSet').onclick=function(){armata='';renderSettings();$('sheet').classList.add('show')};
   $('btnA4').onclick=$('btnSet').onclick;
+  $('btnMisura').onclick=misApri;
   var alto=function(d){cfg.alto=Math.max(0,Math.min(120,spazioAlto()+d));ridisegna();renderSettings();saveNow()};
   $('alM').onclick=function(){alto(-8)};$('alP').onclick=function(){alto(8)};
   $('btnCloseSet').onclick=function(){$('sheet').classList.remove('show')};
@@ -1265,9 +1654,10 @@ function init(){
   $('sP').onclick=function(){cfg.single=Math.min(cfg.single+cfg.dbl>60?cfg.single:cfg.single+1,40);layoutChanged()};
   $('dM').onclick=function(){cfg.dbl=Math.max(0,cfg.dbl-1);layoutChanged()};
   $('dP').onclick=function(){cfg.dbl=Math.min(60,cfg.dbl+1);layoutChanged()};
-  $('btnReset').onclick=function(){if($('btnReset').dataset.arm==='1'){prog={};paintStatus();save();if(state.view==='tune')renderTune();$('btnReset').textContent='Azzera i progressi';$('btnReset').dataset.arm='0'}else{$('btnReset').textContent='Tocca ancora per confermare';$('btnReset').dataset.arm='1';setTimeout(function(){$('btnReset').textContent='Azzera i progressi';$('btnReset').dataset.arm='0'},3500)}};
-  document.addEventListener('click',function(){
-    if(state.view==='tune'&&!audio.running&&!audio.starting&&!audio.tried&&!$('sheet').classList.contains('show'))startListening();
+  $('btnReset').onclick=function(){if($('btnReset').dataset.arm==='1'){prog={};cur.trovato={};cur.iniziata=0;paintStatus();save();if(state.view==='tune')renderTune();$('btnReset').textContent='Azzera i progressi';$('btnReset').dataset.arm='0'}else{$('btnReset').textContent='Tocca ancora per confermare';$('btnReset').dataset.arm='1';setTimeout(function(){$('btnReset').textContent='Azzera i progressi';$('btnReset').dataset.arm='0'},3500)}};
+  document.addEventListener('click',function(e){
+    if(e.target.closest&&e.target.closest('#btnMic,#ctaMic,#ctaDemo'))return; // questi pulsanti ci pensano da soli
+    if(state.view==='tune'&&!audio.running&&!audio.starting&&!audio.tried&&!document.querySelector('.sheet.show'))startListening();
   },true);
   document.addEventListener('gesturestart',function(e){e.preventDefault()});
   document.addEventListener('dblclick',function(e){e.preventDefault()});
@@ -1276,7 +1666,7 @@ function init(){
 }
 function refreshIf(){refreshTarget();}
 init();
-window.__tuner={state:state,selectKey:selectKey,startDemo:startDemo,setType:setType,setLen:setLen,cfg:cfg,prog:function(){return prog}};
+window.__tuner={state:state,selectKey:selectKey,startDemo:startDemo,setType:setType,setLen:setLen,mis:mis,audio:audio,piani:function(){return piani},cur:function(){return cur},save:saveNow,baseTarget:baseTarget,cfg:cfg,prog:function(){return prog}};
 })();
 </script>
 </body>
