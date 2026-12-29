@@ -206,7 +206,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 /* Barra in alto fissa e opaca: da iPadOS 26 il sistema sfoca il bordo superiore delle app sulla Home se non trova un elemento cosi'.
    --sfoca: spazio in piu' per le icone aggiunte con la vecchia barra di stato trasparente, dove la sfocatura non si puo' togliere. */
 :root{--topH:60px;--sfoca:0px}
-@media (display-mode:standalone){:root{--sfoca:min(calc(env(safe-area-inset-top)*2),40px)}}
 .top{position:fixed;left:0;right:0;top:0;z-index:10;height:calc(var(--topH) + env(safe-area-inset-top) + var(--sfoca));padding:calc(env(safe-area-inset-top) + var(--sfoca)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
 #app{padding-top:calc(var(--topH) + env(safe-area-inset-top) + var(--sfoca))}
 .brand{min-width:0;overflow:hidden}
@@ -215,29 +214,34 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 @media (max-width:1140px){#strings{gap:6px}.str{padding-left:1px;padding-right:1px}.str .st{font-size:12px;text-align:center}}
 @media (max-width:800px){.top{gap:8px}.top .chip{padding:0 12px;font-size:14px}.meter{width:36px}}
 
-/* il riquadro dell'accordatore si adatta all'altezza che ha */
-.p-tuner{container-type:size;display:block}
-.t-in{height:100%;display:flex;flex-direction:column;gap:8px}
-@media (max-height:800px){
-  :root{--topH:52px}
-  .top .chip{height:40px}
-  .panel{gap:10px;padding:10px 16px}
-  .note-box{display:flex;align-items:baseline;justify-content:center;gap:12px}
-  .note-name{font-size:50px}.note-sub{margin:0}
-  .nav{width:48px;height:48px}
-  .p-foot .btn{min-height:48px}
-  [data-view=tune] .mini{height:48px}
-}
-@container (max-height:492px){.t-in h3{display:none}}
-@container (max-height:458px){#cents{font-size:64px}}
-@container (max-height:430px){
-  .t-in{display:grid;grid-template-columns:auto 1fr;align-content:start}
-  .t-in>*{grid-column:1/-1}
-  .t-in .readout{grid-column:1}
-  .t-in #status{grid-column:2;align-self:center;text-align:left;padding-left:14px;font-size:17px}
-}
-@container (max-height:396px){#partials{height:30px}}
-@container (max-height:380px){.t-in>.par{display:none}}
+/* Livelli di compattezza: adatta() misura lo spazio e li aggiunge uno alla volta (f1..f7) finche' tutto ci sta. */
+.panel{overflow:hidden}
+.p-tuner{display:block;overflow:hidden}
+.p-strings{overflow:hidden}
+.t-in{display:flex;flex-direction:column;gap:8px}
+.f1{--topH:52px}
+.f1 .top .chip{height:40px}
+.f1 .panel{gap:10px;padding:10px 16px}
+.f1 .note-box{display:flex;align-items:baseline;justify-content:center;gap:12px}
+.f1 .note-name{font-size:50px}.f1 .note-sub{margin:0}
+.f1 .nav{width:48px;height:48px}
+.f1 .p-foot .btn{min-height:48px}
+.f1[data-view=tune] .mini{height:48px}
+.f2 .t-in h3{display:none}
+.f3 #cents{font-size:60px}
+.f3 .t-in{display:grid;grid-template-columns:auto 1fr;align-content:start}
+.f3 .t-in>*{grid-column:1/-1}
+.f3 .t-in .readout{grid-column:1}
+.f3 .t-in #status{grid-column:2;align-self:center;text-align:left;padding-left:14px;font-size:17px;line-height:1.25;min-height:44px}
+.f3 #status small{display:block}.f3 #status small i{display:none}
+#status small i{font-style:normal}
+.f4 #partials{height:28px}.f4 .plabel{margin-top:18px}.f4 .t-in{gap:6px}
+.f4 #strings{min-height:120px}.f4 .wire{min-height:30px}
+.f5 #gauge{height:130px}
+.f6 #cents{font-size:46px}.f6 .hint{display:none}.f6 .nav{width:42px;height:42px}.f6 .note-name{font-size:40px}
+.f6 .p-foot .btn{min-height:42px}.f6 .p-tuner,.f6 .p-strings{padding:10px}.f6[data-view=tune] .mini{height:34px}.f6 .panel{gap:8px;padding:8px 14px}
+.f7 .par{display:none}
+.info{color:var(--mut);font-size:12.5px;margin:12px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -343,12 +347,13 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <div class="set"><div class="lab">Finestra di misura</div><div class="d">Precisa è più stabile, soprattutto nei bassi. Rapida risponde prima ai movimenti del bischero.</div><div class="seg" id="segWin"></div></div>
     <div class="set"><div class="lab">Sensibilità del microfono</div><div class="d">Alza la sensibilità in una stanza silenziosa, abbassala se rileva rumori di fondo.</div><div class="seg" id="segSens"></div></div>
     <div class="set"><div class="lab">Aspetto</div><div class="d">Scuro affatica meno con poca luce. Chiaro si legge meglio in una stanza luminosa.</div><div class="seg" id="segTema"></div></div>
+    <div class="set"><div class="lab">Spazio in alto</div><div class="d">Se la barra in alto appare sfocata o coperta, aumenta lo spazio.</div><div class="stepper"><button id="alM" aria-label="Meno spazio">−</button><div class="v num" id="alV"></div><button id="alP" aria-label="Più spazio">+</button></div></div>
     <div class="set"><div class="lab">Nomi delle note</div><div class="seg" id="segNames"></div></div>
     <div class="set"><div class="lab">Numero di corde per nota</div><div class="d" id="cordeD"></div>
       <div class="row2" style="margin-bottom:10px"><span style="min-width:150px">Singole fino a</span><div class="stepper"><button id="sM">−</button><div class="v" id="sV"></div><button id="sP">+</button></div></div>
       <div class="row2"><span style="min-width:150px">Doppie fino a</span><div class="stepper"><button id="dM">−</button><div class="v" id="dV"></div><button id="dP">+</button></div></div></div>
     <div class="set"><div class="lab">Progressi</div><div class="d">Cancella lo stato delle corde accordate, solo per il tipo di pianoforte scelto.</div><button class="btn" id="btnReset" style="max-width:260px">Azzera i progressi</button></div>
-    <div class="set"><button class="btn pri" id="btnCloseSet">Fatto</button></div>
+    <div class="set"><button class="btn pri" id="btnCloseSet">Fatto</button><p class="info num" id="info"></p></div>
   </div>
 </div>
 
@@ -620,7 +625,7 @@ var TIPI={
 // coda corto: 13 singole e 18 doppie, contate su un mezzacoda da 1,60 m
 var LEN={c:{single:13,dbl:18,d:'100% applica la curva tipica di un coda corto: bassi allungati quasi come in un verticale.'},
          l:{single:8,dbl:18,d:'100% applica la curva tipica di un coda lungo: bassi meno allungati.'}};
-var DEF={tema:'scuro',len:'c',a4:440,stretch:100,tol:1,win:32768,sens:-54,names:'it',single:8,dbl:18,type:null,per:{}};
+var DEF={alto:null,tema:'scuro',len:'c',a4:440,stretch:100,tol:1,win:32768,sens:-54,names:'it',single:8,dbl:18,type:null,per:{}};
 var cfg=Object.assign({},DEF);
 var prog={},progs={};
 var state={view:'overview',m:69,s:0,last:69};
@@ -811,7 +816,7 @@ function selectKey(m,opts){
   var was=state.view;
   state.view='tune';$('app').dataset.view='tune';
   resetMeas();stopRef();
-  paintSel();renderTune();
+  paintSel();renderTune();adatta(livello);
   goAnim(was==='tune'?(changed?340:0):650);
   save();
 }
@@ -1041,16 +1046,16 @@ function paintMeas(){
   }else{C.textContent='—';C.className='num c-idle'}
   var t='';
   if(idle)t='Microfono spento';
-  else if(meas.note==='done')t='<span class="c-ok">Nota completata</span> <small>· passa al tasto successivo</small>';
-  else if(!has&&meas.note==='unclear')t='Segnale poco chiaro <small>· silenzia le altre corde</small>';
-  else if(!has)t='Suona la corda <small>· una sola corda libera</small>';
-  else if(meas.note==='far')t='Fuori portata <small>· controlla di aver scelto il tasto giusto</small>';
+  else if(meas.note==='done')t='<span class="c-ok">Nota completata</span> <small><i>· </i>passa al tasto successivo</small>';
+  else if(!has&&meas.note==='unclear')t='Segnale poco chiaro <small><i>· </i>silenzia le altre corde</small>';
+  else if(!has)t='Suona la corda <small><i>· </i>una sola corda libera</small>';
+  else if(meas.note==='far')t='Fuori portata <small><i>· </i>controlla di aver scelto il tasto giusto</small>';
   else{
     var a=Math.abs(meas.c),pre=meas.hold?'<small>Ultima lettura · </small>':'';
     if(a<=cfg.tol)t=pre+'<span class="c-ok">Intonata ✓</span>';
-    else if(meas.c<0)t=pre+'Troppo bassa <small>· alza (tendi)</small>';
-    else t=pre+'Troppo alta <small>· abbassa (allenta)</small>';
-    if(meas.note==='lowprec'&&!meas.hold)t+=' <small>· precisione bassa</small>';
+    else if(meas.c<0)t=pre+'Troppo bassa <small><i>· </i>alza (tendi)</small>';
+    else t=pre+'Troppo alta <small><i>· </i>abbassa (allenta)</small>';
+    if(meas.note==='lowprec'&&!meas.hold)t+=' <small><i>· </i>precisione bassa</small>';
   }
   S.innerHTML=t;
   $('fMeas').textContent=has?fmtHz(meas.f):'—';
@@ -1070,7 +1075,7 @@ function paintMeas(){
 /* ---------- indicatore (canvas) ---------- */
 var G=$('gauge'),gx=G.getContext('2d'),gW=0,gH=0,dpr=1;
 function sizeGauge(){
-  var r=G.getBoundingClientRect();if(!r.width)return;
+  var r={width:G.clientWidth,height:G.clientHeight};if(!r.width)return;
   dpr=Math.min(3,window.devicePixelRatio||1);gW=r.width;gH=r.height;
   G.width=Math.round(gW*dpr);G.height=Math.round(gH*dpr);
 }
@@ -1080,7 +1085,7 @@ function draw(now){
   requestAnimationFrame(draw);
   var dt=Math.min(.1,(now-lastT)/1000);lastT=now;
   if(state.view!=='tune')return;
-  var cwid=G.clientWidth;if(!gW||Math.abs(cwid-gW)>1)sizeGauge();if(!gW)return;
+  var cwid=G.clientWidth;if(!gW||Math.abs(cwid-gW)>1||Math.abs(G.clientHeight-gH)>1)sizeGauge();if(!gW)return;
   var live=meas.valid&&meas.c!==null;
   var target=live?meas.c:0;
   meas.disp+=(target-meas.disp)*(1-Math.exp(-dt/.09));
@@ -1097,8 +1102,8 @@ function draw(now){
   for(var x=-P*2+o;x<gW;x+=P*2)gx.fillRect(x,h0,P,h1);
   gx.restore();gx.globalAlpha=1;
   gx.font='600 11px -apple-system,system-ui,sans-serif';gx.textAlign='center';gx.fillStyle='#bfa397';
-  // scala grossa ±50
-  var pad=16,cw=gW-pad*2,y0=82;
+  var pad=16,cw=gW-pad*2,y0=82,corta=gH<150;
+  if(!corta){ // scala grossa ±50
   gx.fillText('SCALA LARGA ±50',gW/2,56);
   gx.strokeStyle='#54302a';gx.lineWidth=2;gx.beginPath();gx.moveTo(pad,y0);gx.lineTo(gW-pad,y0);gx.stroke();
   for(var k=-50;k<=50;k+=10){
@@ -1107,9 +1112,10 @@ function draw(now){
     if(k%25===0||k===0){gx.fillStyle='#bfa397';gx.fillText(k>0?'+'+k:String(k),xx,y0+24)}
   }
   if(live){var mx=pad+(clamp(c,-50,50)+50)/100*cw;gx.fillStyle=col;gx.beginPath();gx.moveTo(mx,y0-3);gx.lineTo(mx-7,y0-16);gx.lineTo(mx+7,y0-16);gx.closePath();gx.fill()}
+  }
   // scala fine ±10
-  var yf=158;
-  gx.fillStyle='#bfa397';gx.fillText('SCALA FINE ±10',gW/2,128);
+  var yf=corta?92:158;
+  gx.fillStyle='#bfa397';gx.fillText('SCALA FINE ±10',gW/2,yf-30);
   var tz=cfg.tol/10*cw/2;
   gx.fillStyle='rgba(85,214,154,.18)';gx.fillRect(gW/2-tz,yf-22,tz*2,34);
   for(var q=-10;q<=10;q++){
@@ -1127,7 +1133,47 @@ function draw(now){
   }
 }
 function roundRect(ctx,x,y,w,h,r){ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
-window.addEventListener('resize',function(){sizeGauge();if(!isAnimating()){VR=targetRect();applyVR()}});
+/* ---------- spazio disponibile ---------- */
+var IOS=/iPad|iPhone/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+var SULLA_HOME=navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+// da iPadOS 26 il bordo alto delle app sulla Home (e nei riquadri dell'app Claude) è sfocato dal sistema
+function spazioAlto(){return cfg.alto===null?(IOS&&(SULLA_HOME||window!==window.top)?48:0):cfg.alto}
+var livello=0;
+function adatta(da){
+  // misura con il messaggio piu' lungo, cosi' nulla si sposta mentre si accorda
+  var st=$('status'),prima=st.innerHTML;
+  var A=$('app'),P=$('panel'),T=document.querySelector('.p-tuner'),I=document.querySelector('.t-in'),C=document.querySelector('.p-strings');
+  document.documentElement.style.setProperty('--sfoca',spazioAlto()+'px');
+  var H=window.innerHeight;if(window.visualViewport&&Math.abs(visualViewport.scale-1)<.02)H=Math.min(H,Math.round(visualViewport.height));
+  A.style.height=H+'px';
+  var vert=matchMedia('(orientation:portrait)').matches;
+  for(var l=da||0;l<=7;l++){
+    st.innerHTML=l<3?'Fuori portata <small>· controlla di aver scelto il tasto giusto</small>':'Troppo bassa <small>alza</small><small>bassa</small>';
+    for(var i=1;i<=7;i++)A.classList.toggle('f'+i,i<=l);
+    var cs=getComputedStyle(A),mini=l>=6?34:(l>=1?48:64);
+    var S=H-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-mini;
+    P.style.top=(vert?Math.round(S*.3):0)+'px';P.style.bottom='auto';P.style.height=Math.round(vert?S*.7:S)+'px';
+    var ts=getComputedStyle(T),libero=T.clientHeight-parseFloat(ts.paddingTop)-parseFloat(ts.paddingBottom);
+    livello=l;
+    if(I.offsetHeight<=libero&&C.scrollHeight<=C.clientHeight+1&&P.scrollHeight<=P.clientHeight+1)break;
+  }
+  st.innerHTML=prima;
+  sizeGauge();
+}
+function ridisegna(){adatta();if(!isAnimating()){VR=targetRect();applyVR()}}
+window.addEventListener('resize',ridisegna);
+if(window.visualViewport)visualViewport.addEventListener('resize',ridisegna);
+
+/* ---------- aggiornamento ---------- */
+var VERSIONE='29.12.2026.17.17';
+function controllaVersione(){
+  if(window!==window.top||!/^http/.test(location.protocol))return;
+  fetch('version.json?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.json():null}).then(function(j){
+    if(!j||j.v===VERSIONE||location.search==='?v='+j.v||state.view!=='overview'||audio.running)return;
+    saveNow();location.replace(location.pathname+'?v='+j.v);
+  }).catch(function(){});
+}
+document.addEventListener('visibilitychange',function(){if(!document.hidden)controllaVersione()});
 
 /* ---------- suono di riferimento ---------- */
 var refNodes=null,refTimer=0;
@@ -1170,6 +1216,7 @@ function renderSettings(){
   seg('segTol',[[.5,'0,5 ¢'],[1,'1 ¢'],[2,'2 ¢']],function(){return cfg.tol},function(v){cfg.tol=v;onCfg()});
   seg('segWin',[[16384,'Rapida'],[32768,'Precisa']],function(){return cfg.win},function(v){cfg.win=v;onCfg()});
   seg('segSens',[[-62,'Alta'],[-54,'Normale'],[-46,'Bassa']],function(){return cfg.sens},function(v){cfg.sens=v;onCfg()});
+  $('alV').textContent=spazioAlto();$('info').textContent='Versione '+VERSIONE+' · schermo '+innerWidth+'×'+innerHeight+' · livello '+livello;
   seg('segTema',[['scuro','Scuro'],['chiaro','Chiaro']],function(){return cfg.tema},function(v){cfg.tema=v;applyTema();save()});
   seg('segNames',[['it','Do Re Mi'],['en','C D E']],function(){return cfg.names},function(v){cfg.names=v;onCfg(true)});
   $('sV').textContent=fullName(M0+cfg.single-1)+' (tasto '+cfg.single+')';
@@ -1207,6 +1254,8 @@ function init(){
   $('ctaMic').onclick=function(){startListening()};$('ctaDemo').onclick=startDemo;
   $('btnSet').onclick=function(){renderSettings();$('sheet').classList.add('show')};
   $('btnA4').onclick=$('btnSet').onclick;
+  var alto=function(d){cfg.alto=Math.max(0,Math.min(120,spazioAlto()+d));ridisegna();renderSettings();saveNow()};
+  $('alM').onclick=function(){alto(-8)};$('alP').onclick=function(){alto(8)};
   $('btnCloseSet').onclick=function(){$('sheet').classList.remove('show')};
   $('sheet').addEventListener('click',function(e){if(e.target===$('sheet'))$('sheet').classList.remove('show')});
   $('a4m').onclick=function(){cfg.a4=Math.round((cfg.a4-.5)*10)/10;onCfg();refreshIf()};
@@ -1222,7 +1271,7 @@ function init(){
   },true);
   document.addEventListener('gesturestart',function(e){e.preventDefault()});
   document.addEventListener('dblclick',function(e){e.preventDefault()});
-  setMicUI();paintMeas();sizeGauge();
+  setMicUI();paintMeas();adatta();setTimeout(ridisegna,400);controllaVersione();
   requestAnimationFrame(draw);
 }
 function refreshIf(){refreshTarget();}
