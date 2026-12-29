@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Accordatore pianoforte</title>
-<meta name="claude:search" content="Accordatore per pianoforte pensato per iPad. Mostra una tastiera a 88 tasti: si tocca un tasto, la vista ingrandisce quel tasto e mostra le sue corde (una, due o tre) con un accordatore a microfono, con scala in cent, strobo e allungamento della curva di accordatura. Ricorda i progressi per ogni corda.">
+<meta name="claude:search" content="Accordatore per pianoforte verticale o a coda, pensato per iPad: si sceglie il tipo e cambiano allungamento e corde. Mostra una tastiera a 88 tasti: si tocca un tasto, la vista ingrandisce quel tasto e mostra le sue corde (una, due o tre) con un accordatore a microfono, con scala in cent, strobo e allungamento della curva di accordatura. Ricorda i progressi per ogni corda.">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -170,13 +170,30 @@ button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .stepper .v{min-width:150px;text-align:center;font-weight:700;font-size:18px}
 input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 .row2{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+
+/* tipo di pianoforte */
+.ov-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px 24px;flex-wrap:wrap}
+.ov-top>div:first-child{flex:1 1 420px}
+.tipo{display:flex;gap:4px;padding:4px;border-radius:18px;background:var(--s1);border:1px solid var(--line)}
+.tipo button{display:flex;align-items:center;gap:10px;height:52px;padding:0 18px 0 14px;border-radius:14px;font-weight:600;font-size:16px;color:var(--mut)}
+.tipo button.on{background:var(--acc);color:#1a1405}
+.tipo svg{width:34px;height:28px}
+.pf .c{fill:currentColor}.pf .k{fill:#f4f0e6}.pf .n{fill:#14171c}
+.scelta{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.scelta button{display:flex;flex-direction:column;align-items:center;gap:6px;padding:24px 12px 20px;border-radius:18px;background:var(--s2);border:1px solid var(--line)}
+.scelta button:active{border-color:var(--acc)}
+.scelta svg{width:132px;height:100px;max-width:100%;color:#59657a;margin-bottom:8px}
+.scelta b{font-family:var(--disp);font-size:21px}
+.scelta span{color:var(--mut);font-size:14px;line-height:1.35;text-wrap:balance}
+#chooser p{margin:0;color:var(--mut);font-size:15px;line-height:1.4}
+#chooser h2{margin-bottom:6px}
 </style>
 </head>
 <body>
 <div id="app" data-view="overview">
   <header class="top">
     <button class="chip back" id="btnBack" aria-label="Torna alla tastiera"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>Tastiera</button>
-    <div class="brand">Accordatore<small>Pianoforte · 88 tasti</small></div>
+    <div class="brand">Accordatore<small id="brandT">Pianoforte · 88 tasti</small></div>
     <div class="spacer"></div>
     <button class="chip" id="btnA4" aria-label="Diapason"><span class="sub">La4</span><span class="num" id="a4v">440</span><span class="sub">Hz</span></button>
     <button class="chip mic" id="btnMic" aria-label="Ascolto microfono"><span class="mic-dot"></span><span id="micTxt">Avvia ascolto</span><span class="meter"><i id="meterI"></i></span></button>
@@ -187,8 +204,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
     <section class="kbd-wrap" id="kwrap">
       <svg id="kbd" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet" aria-label="Tastiera a 88 tasti"></svg>
       <div class="ov ov-top">
-        <h1>Tocca il tasto da accordare</h1>
-        <p>La tastiera si ingrandisce sul tasto scelto e mostra le sue corde. Trascina il dito sulla tastiera per cercare la nota: il nome compare sopra il dito.</p>
+        <div><h1>Tocca il tasto da accordare</h1>
+        <p>La tastiera si ingrandisce sul tasto scelto e mostra le sue corde. Trascina il dito sulla tastiera per cercare la nota: il nome compare sopra il dito.</p></div>
+        <div class="tipo" id="tipo" role="group" aria-label="Tipo di pianoforte"></div>
       </div>
       <div class="ov ov-bottom">
         <div class="card">
@@ -262,20 +280,33 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 <div class="sheet" id="sheet">
   <div class="sheet-in">
     <h2>Impostazioni</h2>
+    <div class="set"><div class="lab">Tipo di pianoforte</div><div class="d">Cambia allungamento, numero di corde e ricerca delle armoniche. Ogni tipo conserva i suoi valori e i suoi progressi.</div><div class="seg" id="segTipo"></div></div>
+    <div class="set" id="setLen"><div class="lab">Lunghezza del coda</div><div class="d">Dal bordo della tastiera alla punta. Più è corto, più i bassi vanno allungati.</div><div class="seg" id="segLen"></div></div>
     <div class="set"><div class="lab">Diapason (La4)</div><div class="d">Frequenza di riferimento per tutta la tastiera.</div>
       <div class="row2"><div class="stepper"><button id="a4m">−</button><div class="v num" id="a4set">440.0 Hz</div><button id="a4p">+</button></div>
       <div class="seg" id="a4chips" style="flex:1"></div></div></div>
-    <div class="set"><label for="stretch">Allungamento della curva: <span id="stretchV" class="num"></span></label><div class="d">0% è il temperamento equabile puro. 100% applica una curva media di allungamento (bassi più bassi, acuti più alti), come si fa su un pianoforte vero. Non è misurata sul tuo strumento.</div>
+    <div class="set"><label for="stretch">Allungamento della curva: <span id="stretchV" class="num"></span></label><div class="d" id="stretchD"></div>
       <input type="range" id="stretch" min="0" max="150" step="5"></div>
     <div class="set"><div class="lab">Tolleranza di «intonata»</div><div class="d">Scarto massimo, in cent, per segnare la corda come accordata.</div><div class="seg" id="segTol"></div></div>
     <div class="set"><div class="lab">Finestra di misura</div><div class="d">Precisa è più stabile, soprattutto nei bassi. Rapida risponde prima ai movimenti del bischero.</div><div class="seg" id="segWin"></div></div>
     <div class="set"><div class="lab">Sensibilità del microfono</div><div class="d">Alza la sensibilità in una stanza silenziosa, abbassala se rileva rumori di fondo.</div><div class="seg" id="segSens"></div></div>
     <div class="set"><div class="lab">Nomi delle note</div><div class="seg" id="segNames"></div></div>
-    <div class="set"><div class="lab">Numero di corde per nota</div><div class="d">Valori tipici di un pianoforte a coda; cambiali se il tuo strumento è diverso.</div>
+    <div class="set"><div class="lab">Numero di corde per nota</div><div class="d" id="cordeD"></div>
       <div class="row2" style="margin-bottom:10px"><span style="min-width:150px">Singole fino a</span><div class="stepper"><button id="sM">−</button><div class="v" id="sV"></div><button id="sP">+</button></div></div>
       <div class="row2"><span style="min-width:150px">Doppie fino a</span><div class="stepper"><button id="dM">−</button><div class="v" id="dV"></div><button id="dP">+</button></div></div></div>
-    <div class="set"><div class="lab">Progressi</div><div class="d">Cancella lo stato di tutte le corde segnate come accordate.</div><button class="btn" id="btnReset" style="max-width:260px">Azzera i progressi</button></div>
+    <div class="set"><div class="lab">Progressi</div><div class="d">Cancella lo stato delle corde accordate, solo per il tipo di pianoforte scelto.</div><button class="btn" id="btnReset" style="max-width:260px">Azzera i progressi</button></div>
     <div class="set"><button class="btn pri" id="btnCloseSet">Fatto</button></div>
+  </div>
+</div>
+
+<div class="sheet" id="chooser">
+  <div class="sheet-in">
+    <h2>Che pianoforte accordi?</h2>
+    <p>L'accordatore si regola di conseguenza. Puoi cambiare quando vuoi.</p>
+    <div class="scelta">
+      <button id="chUp"><svg class="pf" viewBox="0 0 64 48" id="icoUp"></svg><b>Verticale</b><span>Corde più corte, bassi più allungati</span></button>
+      <button id="chGr"><svg class="pf" viewBox="0 0 64 48" id="icoGr"></svg><b>A coda</b><span>Corde più lunghe, bassi meno allungati</span></button>
+    </div>
   </div>
 </div>
 
@@ -464,13 +495,30 @@ function analyzeSpectrum(db, df, fs, f1t, Bp, opt) {
     partials: found.map(p => ({ n: p.n, f: p.f, snr: p.snr, used: used.has(p.n) }))
   };
 }
-function priorB(m) {
+// Tipo di pianoforte: 'up' = verticale, 'gc' = coda corto (fino a 1,75 m), 'gr' = coda lungo.
+// B tipica del verticale fino a La4 (bassi: misure su Yamaha C109, Dalmont 2021); sopra La4 i due tipi coincidono.
+const B_UP = [[21, 5.5e-4], [31, 3.2e-4], [41, 2.4e-4], [48, 2.8e-4], [53, 3.6e-4], [60, 5.2e-4], [69, 9.19e-4]];
+// Coda corto: valori stimati, tra verticale e coda lungo.
+const B_GC = [[21, 4.2e-4], [31, 2.6e-4], [41, 2.0e-4], [48, 2.4e-4], [53, 3.1e-4], [60, 4.8e-4], [69, 9.19e-4]];
+function priorB(m, type) {
+  const T = type === 'up' ? B_UP : (type === 'gc' ? B_GC : null);
+  if (T && m < 69) {
+    let i = 0;
+    while (m > T[i + 1][0]) i++;
+    const t = (m - T[i][0]) / (T[i + 1][0] - T[i][0]);
+    return Math.exp(Math.log(T[i][1]) * (1 - t) + Math.log(T[i + 1][1]) * t);
+  }
   if (m < 45) return 1e-4 * (1 + 2 * (45 - m) / 24);
   return 1e-4 * Math.pow(2, (m - 45) / 7.5);
 }
-const STRETCH_ANCHORS = [[21, -30], [33, -17], [45, -8], [57, -3], [69, 0], [81, 5], [93, 14], [105, 27], [108, 32]];
-function stretchCents(m) {
-  const A = STRETCH_ANCHORS, n = A.length;
+// Allungamento in cent. I bassi derivano dai parziali coincidenti (6:3 e 4:2) calcolati con le B tipiche di ogni tipo.
+const STRETCH = {
+  up: [[21, -30], [33, -17], [45, -8], [57, -3], [69, 0], [81, 5], [93, 14], [105, 27], [108, 32]],
+  gc: [[21, -23], [33, -12], [45, -6], [57, -2.5], [69, 0], [81, 5], [93, 14], [105, 27], [108, 32]],
+  gr: [[21, -15], [33, -7.5], [45, -3], [57, -1.5], [69, 0], [81, 5], [93, 14], [105, 27], [108, 32]]
+};
+function stretchCents(m, type) {
+  const A = STRETCH[type] || STRETCH.gr, n = A.length;
   if (m <= A[0][0]) return A[0][1];
   if (m >= A[n - 1][0]) return A[n - 1][1];
   let i = 0;
@@ -484,8 +532,8 @@ function stretchCents(m) {
   const h = x1 - x0, t = (m - x0) / h, t2 = t * t, t3 = t2 * t;
   return (2 * t3 - 3 * t2 + 1) * y0 + (t3 - 2 * t2 + t) * h * sl(i) + (-2 * t3 + 3 * t2) * y1 + (t3 - t2) * h * sl(i + 1);
 }
-function targetFreq(m, a4, stretchPct) {
-  return a4 * Math.pow(2, (m - 69) / 12 + stretchCents(m) * stretchPct / 100 / 1200);
+function targetFreq(m, a4, stretchPct, type) {
+  return a4 * Math.pow(2, (m - 69) / 12 + stretchCents(m, type) * stretchPct / 100 / 1200);
 }
 
 // ==DSP-END==
@@ -508,20 +556,69 @@ function fullName(m){return noteName(m,cfg.names)+oct(m)}
 var M0=21,M1=108;
 
 /* ---------- stato ---------- */
-var DEF={a4:440,stretch:100,tol:1,win:32768,sens:-54,names:'it',single:8,dbl:18};
+var TIPI={
+  up:{nome:'Verticale',brand:'Pianoforte verticale',single:12,dbl:18,mute:'con la pinza o i cunei',
+    stretchD:'100% applica la curva tipica di un verticale: corde corte e bassi più allungati.',cordeD:'Valori indicativi per un verticale: cambiano da modello a modello, controlla il tuo.',
+    ico:'<rect class="c" x="8" y="4" width="48" height="4" rx="1.5"/><rect class="c" x="10" y="9" width="44" height="33" rx="1.5"/><rect class="n" x="8" y="22" width="48" height="8" rx="1.5"/><rect class="k" x="11" y="24" width="42" height="4"/><rect class="c" x="9" y="30" width="4" height="14"/><rect class="c" x="51" y="30" width="4" height="14"/>'},
+  gr:{nome:'A coda',brand:'Pianoforte a coda',single:13,dbl:18,mute:'con i cunei',
+    cordeD:'Valori indicativi per un coda: cambiano da modello a modello, controlla il tuo.',
+    ico:'<path class="c" d="M10 37V13C10 5 22 1 28 9C33 16 32 21 41 23C50 25 54 28 54 34V37Z"/><rect class="n" x="8" y="35" width="48" height="10" rx="1.5"/><rect class="k" x="11" y="38" width="42" height="5"/>'}
+};
+// coda corto: 13 singole e 18 doppie, contate su un mezzacoda da 1,60 m
+var LEN={c:{single:13,dbl:18,d:'100% applica la curva tipica di un coda corto: bassi allungati quasi come in un verticale.'},
+         l:{single:8,dbl:18,d:'100% applica la curva tipica di un coda lungo: bassi meno allungati.'}};
+var DEF={len:'c',a4:440,stretch:100,tol:1,win:32768,sens:-54,names:'it',single:8,dbl:18,type:null,per:{}};
 var cfg=Object.assign({},DEF);
-var prog={};
+var prog={},progs={};
 var state={view:'overview',m:69,s:0,last:69};
 var STORE='pianotuner.v1';
-function load(){try{var j=JSON.parse(localStorage.getItem(STORE)||'null');if(j){Object.assign(cfg,j.cfg||{});prog=j.prog||{};if(j.last)state.last=j.last}}catch(e){}}
+function load(){try{var j=JSON.parse(localStorage.getItem(STORE)||'null');if(j){Object.assign(cfg,j.cfg||{});progs=j.progs||{};prog=(cfg.type&&progs[cfg.type])||j.prog||{};if(j.last)state.last=j.last;
+  // prima versione con i due tipi: il coda non aveva la lunghezza e partiva da 8 singole
+  var g=cfg.per.gr;if(g&&!g.len){g.len='c';if(g.single===8&&g.dbl===18)g.single=13;if(cfg.type==='gr'){cfg.len='c';cfg.single=g.single}}
+  }}catch(e){}}
 var saveT=0;
-function save(){clearTimeout(saveT);saveT=setTimeout(function(){try{localStorage.setItem(STORE,JSON.stringify({cfg:cfg,prog:prog,last:state.last}))}catch(e){}},400)}
+function sync(){if(cfg.type){cfg.per[cfg.type]={len:cfg.len,stretch:cfg.stretch,single:cfg.single,dbl:cfg.dbl};progs[cfg.type]=prog}}
+function save(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+function saveNow(){clearTimeout(saveT);sync();try{localStorage.setItem(STORE,JSON.stringify({cfg:cfg,progs:progs,prog:cfg.type?undefined:prog,last:state.last}))}catch(e){}}
+function motore(){return cfg.type==='gr'?(cfg.len==='l'?'gr':'gc'):cfg.type}
+// se il nuovo obiettivo è lontano, la corda torna da accordare
+function ricontrolla(){for(var m in prog)prog[m]=prog[m].map(function(p){return p&&p.ok&&!(p.f&&Math.abs(1200*Math.log2(p.f/baseTarget(+m)))>3*cfg.tol)?p:{ok:false}})}
+function setLen(v){
+  if(v===cfg.len)return;
+  var o=LEN[cfg.len],n=LEN[v];
+  if(cfg.single===o.single&&cfg.dbl===o.dbl){cfg.single=n.single;cfg.dbl=n.dbl}
+  cfg.len=v;ricontrolla();resetMeas();stopRef();layoutChanged();saveNow();
+}
+function tipo(){return TIPI[cfg.type]||TIPI.gr}
+function setType(t){
+  if(t===cfg.type)return;
+  var first=!cfg.type;sync();
+  cfg.type=t;
+  if(first){
+    // dati salvati prima della scelta del tipo: restano al pianoforte scelto ora
+    if(cfg.single===DEF.single&&cfg.dbl===DEF.dbl){cfg.single=TIPI[t].single;cfg.dbl=TIPI[t].dbl}
+    ricontrolla();
+  }else{
+    var p=cfg.per[t]||{stretch:100,single:TIPI[t].single,dbl:TIPI[t].dbl};
+    cfg.len=p.len||'c';cfg.stretch=p.stretch;cfg.single=p.single;cfg.dbl=p.dbl;prog=progs[t]||{};
+  }
+  resetMeas();stopRef();paintType();layoutChanged();saveNow();
+}
+function paintType(){
+  $('brandT').textContent=tipo().brand+' · 88 tasti';
+  var box=$('tipo');box.innerHTML='';
+  ['up','gr'].forEach(function(t){
+    var b=document.createElement('button');b.className=t===cfg.type?'on':'';b.setAttribute('aria-pressed',t===cfg.type);
+    b.innerHTML='<svg class="pf" viewBox="0 0 64 48" aria-hidden="true">'+TIPI[t].ico+'</svg>'+TIPI[t].nome;
+    b.addEventListener('click',function(){setType(t)});box.appendChild(b);
+  });
+}
 function nStr(m){var k=m-20;return k<=cfg.single?1:(k<=cfg.single+cfg.dbl?2:3)}
 function refPos(n){return n===3?1:0}
 function strOrder(n){return n===3?[1,0,2]:(n===2?[0,1]:[0])}
 function getProg(m){var n=nStr(m),a=prog[m];if(!a)a=prog[m]=[];while(a.length<n)a.push({ok:false});if(a.length>n)a.length=n;return a}
 function keyStatus(m){var a=prog[m];if(!a)return 0;var n=nStr(m),c=0;for(var i=0;i<n&&i<a.length;i++)if(a[i]&&a[i].ok)c++;return c===0?0:(c===n?2:1)}
-function baseTarget(m){return targetFreq(m,cfg.a4,cfg.stretch)}
+function baseTarget(m){return targetFreq(m,cfg.a4,cfg.stretch,motore())}
 function strTarget(m,s){
   var n=nStr(m),rp=refPos(n),a=getProg(m);
   if(s!==rp&&a[rp]&&a[rp].ok&&a[rp].f)return a[rp].f;
@@ -675,16 +772,16 @@ function nextIncomplete(from){
 
 /* ---------- puntatore sulla tastiera ---------- */
 function keyAt(x,y){var e=document.elementFromPoint(x,y);e=e&&e.closest?e.closest('[data-m]'):null;return e?+e.getAttribute('data-m'):null}
-function attachPointer(svg,map,useLoupe){
+function attachPointer(svg,getMap,useLoupe){
   var cur=null,active=false;
   function hov(m){
     if(cur===m)return;
-    if(cur!==null)map[cur].r.classList.remove('press');
+    if(cur!==null)getMap()[cur].r.classList.remove('press');
     cur=m;
-    if(m!==null){map[m].r.classList.add('press')}
+    if(m!==null){getMap()[m].r.classList.add('press')}
     var lp=$('loupe');
     if(m!==null&&useLoupe){
-      var b=map[m].r.getBoundingClientRect();
+      var b=getMap()[m].r.getBoundingClientRect();
       if(b.width<46){lp.style.display='block';lp.textContent=fullName(m);lp.style.left=(b.left+b.width/2)+'px';lp.style.top=(b.top-8)+'px';return}
     }
     lp.style.display='none';
@@ -730,8 +827,8 @@ function renderTune(){
     box.appendChild(b);
   }
   $('strHint').textContent=n===1?'Silenzia le corde vicine con la striscia di feltro e suona il tasto.':
-    (n===2?'Accorda prima la corda di sinistra, poi porta la destra all\'unisono. Silenzia l\'altra mentre misuri.':
-    'Accorda prima la corda centrale (riferimento), poi sinistra e destra all\'unisono. Silenzia le altre due mentre misuri.');
+    (n===2?'Accorda prima la corda di sinistra, poi porta la destra all\'unisono. Silenzia l\'altra '+tipo().mute+'.':
+    'Accorda prima la corda centrale (riferimento), poi sinistra e destra all\'unisono. Silenzia le altre due '+tipo().mute+'.');
   var rb=$('btnMark');rb.textContent=a[state.s].ok?'Togli il segno':'Segna come accordata';
   refreshTarget();
 }
@@ -812,7 +909,7 @@ function step(){
     meterSet(lv);
     var sig=lv>-60;handleSignal(sig,lv);
     if(sig){var f=strTarget(state.m,state.s),f1=f*Math.pow(2,c/1200);
-      handleResult({ok:true,f1:f1,cents:c,B:priorB(state.m),sigma:.2,partials:[1,2,3,4,5,6].map(function(n){return {n:n,f:f*n,snr:40-n*3,used:true}}) },now)}
+      handleResult({ok:true,f1:f1,cents:c,B:priorB(state.m,motore()),sigma:.2,partials:[1,2,3,4,5,6].map(function(n){return {n:n,f:f*n,snr:40-n*3,used:true}}) },now)}
     return;
   }
   if(!audio.an)return;
@@ -828,7 +925,7 @@ function step(){
   var x=N===L?buf:buf.subarray(L-N);
   var sp=spectrumDb(x,N,2,fs);
   var m=state.m,f1t=strTarget(m,state.s);
-  var r=analyzeSpectrum(sp.db,sp.df,fs,f1t,priorB(m),{snrMin:14,fMax:5000});
+  var r=analyzeSpectrum(sp.db,sp.df,fs,f1t,priorB(m,motore()),{snrMin:14,fMax:5000});
   r.clip=pk>.98;
   handleResult(r,now);
 }
@@ -1011,6 +1108,10 @@ function seg(id,opts,get,set){
 function renderSettings(){
   $('a4set').textContent=cfg.a4.toFixed(1)+' Hz';
   seg('a4chips',[[440,'440'],[442,'442'],[443,'443'],[415,'415']],function(){return cfg.a4},function(v){cfg.a4=v;onCfg()});
+  seg('segTipo',[['up','Verticale'],['gr','A coda']],function(){return cfg.type},setType);
+  $('setLen').style.display=cfg.type==='gr'?'':'none';
+  seg('segLen',[['c','Corto · fino a 1,75 m'],['l','Lungo · oltre 1,75 m']],function(){return cfg.len},setLen);
+  $('stretchD').textContent='0% è il temperamento equabile puro. '+(cfg.type==='up'?TIPI.up:{stretchD:LEN[cfg.len].d}).stretchD+' Non è misurata sul tuo strumento.';$('cordeD').textContent=tipo().cordeD;
   $('stretch').value=cfg.stretch;$('stretchV').textContent=cfg.stretch+'%';
   seg('segTol',[[.5,'0,5 ¢'],[1,'1 ¢'],[2,'2 ¢']],function(){return cfg.tol},function(v){cfg.tol=v;onCfg()});
   seg('segWin',[[16384,'Rapida'],[32768,'Precisa']],function(){return cfg.win},function(v){cfg.win=v;onCfg()});
@@ -1033,8 +1134,12 @@ function init(){
   load();
   $('a4v').textContent=(Math.round(cfg.a4*10)/10).toString();
   var P=$('partials');for(var i=1;i<=12;i++){var d=document.createElement('div');d.innerHTML='<span>'+i+'</span>';P.appendChild(d)}
+  paintType();
+  $('icoUp').innerHTML=TIPI.up.ico;$('icoGr').innerHTML=TIPI.gr.ico;
+  ['up','gr'].forEach(function(t){$(t==='up'?'chUp':'chGr').onclick=function(){$('chooser').classList.remove('show');setType(t)}});
+  if(!cfg.type)$('chooser').classList.add('show');
   rebuildKeyboards();
-  attachPointer($('kbd'),kmap,true);attachPointer($('mini'),mmap,true);
+  attachPointer($('kbd'),function(){return kmap},true);attachPointer($('mini'),function(){return mmap},true);
   VR=OVR;applyVR();
   $('btnBack').onclick=toOverview;
   $('semDn').onclick=function(){selectKey(state.m-1)};$('semUp').onclick=function(){selectKey(state.m+1)};
@@ -1067,7 +1172,7 @@ function init(){
 }
 function refreshIf(){refreshTarget();}
 init();
-window.__tuner={state:state,selectKey:selectKey,startDemo:startDemo,cfg:cfg,prog:function(){return prog}};
+window.__tuner={state:state,selectKey:selectKey,startDemo:startDemo,setType:setType,setLen:setLen,cfg:cfg,prog:function(){return prog}};
 })();
 </script>
 </body>
