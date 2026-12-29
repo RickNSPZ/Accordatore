@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Key by Key">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/svg+xml" href="icon.svg">
@@ -195,7 +195,6 @@ input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
 
 /* aspetto chiaro: sfondo dell'icona, riquadri scuri */
 :root[data-tema=chiaro]{--bg:#a8402f;--bg2:#b84d3a;--top:#2a1512;--topline:#54302a;--chip:#3b201a;--chipl:#54302a;--chipa:#4a2720;--topmut:#bfa397;--mutbg:#f8ddd1;--oct:#ffd98a;--z1:#cf8a74;--z2:#e3b09b;--z3:#f5dfd1;--zt:#2a1512}
-body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--top)}
 .top{background:var(--top);border-bottom-color:var(--topline)}
 .top .brand small,.top .chip .sub{color:var(--topmut)}
 .top .chip{background:var(--chip);border-color:var(--chipl)}
@@ -203,6 +202,42 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
 .top .mic:not(.on) .mic-dot{background:var(--topmut)}
 .ov-top p,.note-sub{color:var(--mutbg)}
 .note-name .oc{color:var(--oct)}
+
+/* Barra in alto fissa e opaca: da iPadOS 26 il sistema sfoca il bordo superiore delle app sulla Home se non trova un elemento cosi'.
+   --sfoca: spazio in piu' per le icone aggiunte con la vecchia barra di stato trasparente, dove la sfocatura non si puo' togliere. */
+:root{--topH:60px;--sfoca:0px}
+@media (display-mode:standalone){:root{--sfoca:min(calc(env(safe-area-inset-top)*2),40px)}}
+.top{position:fixed;left:0;right:0;top:0;z-index:10;height:calc(var(--topH) + env(safe-area-inset-top) + var(--sfoca));padding:calc(env(safe-area-inset-top) + var(--sfoca)) calc(16px + env(safe-area-inset-right)) 0 calc(16px + env(safe-area-inset-left))}
+#app{padding-top:calc(var(--topH) + env(safe-area-inset-top) + var(--sfoca))}
+.brand{min-width:0;overflow:hidden}
+.brand small{overflow:hidden;text-overflow:ellipsis}
+.top .chip{flex:0 0 auto}
+@media (max-width:1140px){#strings{gap:6px}.str{padding-left:1px;padding-right:1px}.str .st{font-size:12px;text-align:center}}
+@media (max-width:800px){.top{gap:8px}.top .chip{padding:0 12px;font-size:14px}.meter{width:36px}}
+
+/* il riquadro dell'accordatore si adatta all'altezza che ha */
+.p-tuner{container-type:size;display:block}
+.t-in{height:100%;display:flex;flex-direction:column;gap:8px}
+@media (max-height:800px){
+  :root{--topH:52px}
+  .top .chip{height:40px}
+  .panel{gap:10px;padding:10px 16px}
+  .note-box{display:flex;align-items:baseline;justify-content:center;gap:12px}
+  .note-name{font-size:50px}.note-sub{margin:0}
+  .nav{width:48px;height:48px}
+  .p-foot .btn{min-height:48px}
+  [data-view=tune] .mini{height:48px}
+}
+@container (max-height:492px){.t-in h3{display:none}}
+@container (max-height:458px){#cents{font-size:64px}}
+@container (max-height:430px){
+  .t-in{display:grid;grid-template-columns:auto 1fr;align-content:start}
+  .t-in>*{grid-column:1/-1}
+  .t-in .readout{grid-column:1}
+  .t-in #status{grid-column:2;align-self:center;text-align:left;padding-left:14px;font-size:17px}
+}
+@container (max-height:396px){#partials{height:30px}}
+@container (max-height:380px){.t-in>.par{display:none}}
 </style>
 </head>
 <body>
@@ -264,15 +299,16 @@ body::before{content:"";position:fixed;left:0;right:0;top:0;height:env(safe-area
         <p class="hint" id="strHint"></p>
       </div>
 
-      <div class="p-tuner">
+      <div class="p-tuner"><div class="t-in">
         <h3>Accordatore</h3>
         <div class="readout"><div id="cents" class="num c-idle">—</div><div class="unit">cent</div></div>
         <div id="status">&nbsp;</div>
         <canvas id="gauge"></canvas>
         <div class="freqs num"><span>Misurata <b id="fMeas">—</b></span><span>Obiettivo <b id="fTarget">—</b></span></div>
-        <div>
+        <div class="par">
           <div id="partials"></div>
           <div class="plabel"><span>Parziali rilevati</span><span id="pInfo" class="num"></span></div>
+        </div>
         </div>
         <div class="cta" id="cta">
           <p id="ctaMsg">Per misurare l'intonazione serve il microfono. L'audio resta sul dispositivo.</p>
